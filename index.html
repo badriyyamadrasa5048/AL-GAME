@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="logo.png">
+    <title>AL GAME</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Enhanced Animations & Modern Effects */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .gradient-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .gradient-danger {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+        }
+
+        .gradient-gold {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Card Hover Effects */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-hover:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* Shimmer Effect */
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        .shimmer {
+            animation: shimmer 2s infinite;
+            background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+            background-size: 1000px 100%;
+        }
+
+        /* Pulse Animation */
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(102, 126, 234, 0.8);
+            }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        /* Float Animation */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Slide In Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-slide-in {
+            animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Modern Button Styles */
+        .btn-modern {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-modern:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-6xl h-[95vh] glass-effect rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+
+        <!-- Modern Header with Gradient -->
+        <header class="gradient-primary text-white px-8 py-6 flex justify-between items-center shadow-lg">
+            <div class="flex items-center gap-4">
+                <button id="btn-home"
+                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all backdrop-blur-sm overflow-hidden">
+                    <img src="logo.png" alt="Logo" class="w-10 h-10 object-cover rounded-lg">
+                </button>
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">AL GAME</h1>
+                    <p class="text-xs text-white/70 font-medium">Islamic Learning Platform</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="btn-sound-toggle"
+                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
+                    <svg id="icon-sound-on" class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                        fill="none">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-7 h-7 hidden" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2.5" fill="none">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button id="btn-global-history"
+                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </button>
+                <button id="btn-dashboard"
+                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                        <path d="M3 3v18h18"></path>
+                        <path d="M18 17V9"></path>
+                        <path d="M13 17V5"></path>
+                        <path d="M8 17v-3"></path>
+                    </svg>
+                </button>
+                <button id="btn-admin"
+                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content"
+            class="flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 to-slate-100 hide-scrollbar">
+
+            <!-- View: Home -->
+            <section id="view-home" class="view p-8 space-y-8">
+                <div class="text-center mb-8 animate-slide-in">
+                    <h2 class="text-4xl font-black text-transparent bg-clip-text gradient-primary mb-2">Choose Your
+                        Class</h2>
+                    <p class="text-slate-500 font-medium">Select a class to begin the quiz</p>
+                </div>
+                <div id="class-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Classes Injected -->
+                </div>
+                <div id="no-classes-msg"
+                    class="hidden flex flex-col items-center justify-center py-24 text-slate-400 animate-slide-in">
+                    <div class="w-24 h-24 rounded-full bg-slate-200 flex items-center justify-center mb-6">
+                        <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                        </svg>
+                    </div>
+                    <p class="text-xl font-bold text-slate-600 mb-2">No Classes Yet</p>
+                    <p class="text-sm text-slate-400">Head to Settings to create your first class</p>
+                </div>
+            </section>
+
+            <!-- View: Class Detail -->
+            <section id="view-class-detail" class="view hidden p-8 space-y-8">
+                <div
+                    class="glass-effect rounded-3xl p-8 shadow-xl border-2 border-white sticky top-4 z-10 animate-slide-in">
+                    <div class="flex flex-col gap-6">
+                        <h2 id="class-detail-title"
+                            class="text-4xl font-black text-transparent bg-clip-text gradient-primary">Class Name</h2>
+
+                        <div class="mt-6">
+                            <label
+                                class="text-sm font-black text-slate-500 uppercase tracking-wider mb-3 block flex items-center gap-2">
+                                <svg class="w-5 h-5 text-primary-600" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                Question Set
+                            </label>
+                            <select id="select-question-set"
+                                class="w-full p-5 rounded-2xl border-2 border-slate-300 bg-white font-bold text-slate-800 text-xl focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-100 shadow-sm hover:shadow-md hover:hover:border-slate-400 transition-all cursor-pointer"
+                                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23475569%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 1.25rem center; background-size: 1.5rem; padding-right: 4rem;">
+                                <option value="" disabled selected>Choose a question set...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-700 mb-4 flex items-center gap-2">
+                        <span
+                            class="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-white text-sm">👥</span>
+                        Select Student
+                    </h3>
+                    <div id="student-list-grid"
+                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                        <!-- Students Injected -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Quiz -->
+            <section id="view-quiz" class="view hidden h-full flex flex-col p-8">
+                <div
+                    class="glass-effect p-6 rounded-3xl shadow-xl border-2 border-white flex items-center gap-6 mb-12 animate-slide-in">
+                    <div class="relative">
+                        <img id="quiz-student-photo" src="" alt="Student"
+                            class="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-lg cursor-pointer hover:scale-105 transition-transform">
+                        <div
+                            class="absolute -bottom-2 -right-2 w-8 h-8 rounded-full gradient-success flex items-center justify-center text-white text-xs font-bold shadow-lg">
+                            👤
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h2 id="quiz-student-name" class="text-3xl font-black text-slate-800 mb-2">Student Name</h2>
+                        <div class="flex items-center gap-3">
+                            <span id="quiz-student-stats"
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-red-50 to-orange-50 text-red-600 border border-red-100">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                                </svg>
+                                Punishments: 0
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-center">
+                    <!-- Phase 1: Question Cards -->
+                    <div id="question-phase" class="transition-all duration-500">
+                        <h3
+                            class="text-center text-2xl font-bold text-slate-600 mb-12 uppercase tracking-widest flex items-center justify-center gap-3">
+                            <span class="w-10 h-1 bg-gradient-to-r from-transparent to-primary-400 rounded"></span>
+                            Pick a Card
+                            <span class="w-10 h-1 bg-gradient-to-r from-primary-400 to-transparent rounded"></span>
+                        </h3>
+                        <div id="question-cards-container"
+                            class="flex flex-wrap justify-center gap-8 perspective-1000 mb-8">
+                            <!-- Cards Injected -->
+                        </div>
+
+
+                        <!-- MCQ Options (shown for MCQ questions) -->
+                        <div id="mcq-answer-container" class="hidden max-w-4xl mx-auto w-full mb-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="App.handleMCQAnswer(0)"
+                                    class="mcq-option p-6 rounded-2xl bg-white border-4 border-slate-200 hover:border-primary-400 active:scale-95 transition-all shadow-lg group">
+                                    <div class="flex items-center gap-4">
+                                        <div
+                                            class="w-12 h-12 rounded-xl gradient-primary text-white font-black text-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                            A</div>
+                                        <span
+                                            class="text-left font-bold text-slate-700 text-lg option-text-0 flex-1"></span>
+                                    </div>
+                                </button>
+                                <button onclick="App.handleMCQAnswer(1)"
+                                    class="mcq-option p-6 rounded-2xl bg-white border-4 border-slate-200 hover:border-primary-400 active:scale-95 transition-all shadow-lg group">
+                                    <div class="flex items-center gap-4">
+                                        <div
+                                            class="w-12 h-12 rounded-xl gradient-primary text-white font-black text-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                            B</div>
+                                        <span
+                                            class="text-left font-bold text-slate-700 text-lg option-text-1 flex-1"></span>
+                                    </div>
+                                </button>
+                                <button onclick="App.handleMCQAnswer(2)"
+                                    class="mcq-option p-6 rounded-2xl bg-white border-4 border-slate-200 hover:border-primary-400 active:scale-95 transition-all shadow-lg group">
+                                    <div class="flex items-center gap-4">
+                                        <div
+                                            class="w-12 h-12 rounded-xl gradient-primary text-white font-black text-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                            C</div>
+                                        <span
+                                            class="text-left font-bold text-slate-700 text-lg option-text-2 flex-1"></span>
+                                    </div>
+                                </button>
+                                <button onclick="App.handleMCQAnswer(3)"
+                                    class="mcq-option p-6 rounded-2xl bg-white border-4 border-slate-200 hover:border-primary-400 active:scale-95 transition-all shadow-lg group">
+                                    <div class="flex items-center gap-4">
+                                        <div
+                                            class="w-12 h-12 rounded-xl gradient-primary text-white font-black text-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                            D</div>
+                                        <span
+                                            class="text-left font-bold text-slate-700 text-lg option-text-3 flex-1"></span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Answer Buttons (shown after card flip) -->
+                        <div id="active-question-display"
+                            class="hidden flex justify-center items-center max-w-2xl mx-auto w-full gap-6">
+                            <button id="btn-answer-wrong"
+                                class="flex-1 py-6 rounded-2xl gradient-danger text-white font-black text-xl shadow-xl hover:shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-3 btn-modern max-w-xs">
+                                <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"
+                                    fill="none">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                Wrong
+                            </button>
+                            <button id="btn-answer-correct"
+                                class="flex-1 py-6 rounded-2xl gradient-success text-white font-black text-xl shadow-xl hover:shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-3 btn-modern max-w-xs">
+                                <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"
+                                    fill="none">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                Correct
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2: Punishment Phase -->
+                    <div id="punishment-phase" class="hidden transition-all duration-500">
+                        <h3
+                            class="text-center text-2xl font-bold text-red-500 mb-12 uppercase tracking-widest flex items-center justify-center gap-3">
+                            <span class="w-10 h-1 bg-gradient-to-r from-transparent to-red-400 rounded"></span>
+                            Select Punishment
+                            <span class="w-10 h-1 bg-gradient-to-r from-red-400 to-transparent rounded"></span>
+                        </h3>
+                        <div id="punishment-cards-container"
+                            class="flex flex-wrap justify-center gap-8 perspective-1000">
+                            <!-- Cards Injected -->
+                        </div>
+
+                        <div id="punishment-action-area"
+                            class="hidden flex flex-col items-center max-w-lg mx-auto w-full">
+                            <div
+                                class="glass-effect p-10 rounded-3xl shadow-2xl border-4 border-red-400 w-full text-center mb-8 shake relative overflow-hidden">
+                                <div class="absolute inset-0 gradient-danger opacity-10"></div>
+                                <h4 id="punishment-name-display"
+                                    class="text-3xl font-black text-red-600 mb-4 relative z-10">Punishment
+                                    Name</h4>
+                                <div class="relative z-10">
+                                    <div class="text-9xl font-black text-transparent bg-clip-text gradient-danger my-6"
+                                        id="punishment-count-display">0
+                                    </div>
+                                    <p class="text-slate-500 font-bold uppercase tracking-widest text-sm">Times</p>
+                                </div>
+                            </div>
+                            <button id="btn-confirm-punishment"
+                                class="w-full py-6 rounded-2xl gradient-primary text-white font-black text-xl shadow-xl hover:shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-3 btn-modern">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="9 11 12 14 22 4"></polyline>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                </svg>
+                                Confirm & Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Admin -->
+            <section id="view-admin" class="view hidden p-8 space-y-6">
+                <div class="flex overflow-x-auto pb-3 gap-2 hide-scrollbar">
+                    <button
+                        class="tab-btn active px-6 py-3 rounded-xl font-bold text-white gradient-primary whitespace-nowrap transition-all shadow-md"
+                        data-tab="admin-classes">Classes</button>
+                    <button
+                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        data-tab="admin-students">Students</button>
+                    <button
+                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        data-tab="admin-questions">Questions</button>
+                    <button
+                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        data-tab="admin-punishments">Punishments</button>
+                    <button
+                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        data-tab="admin-settings">Settings</button>
+                </div>
+
+                <div class="glass-effect p-8 rounded-3xl shadow-xl border-2 border-white min-h-[500px]">
+                    <!-- Admin Content Panes -->
+                    <div id="admin-classes" class="tab-pane active space-y-6">
+                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                            <span
+                                class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-lg">📚</span>
+                            Manage Classes
+                        </h3>
+                        <div class="flex gap-3">
+                            <input type="number" id="input-class-name" placeholder="Enter Class Number (1-10)" min="1"
+                                max="10"
+                                class="flex-1 p-4 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary-500 font-medium shadow-sm">
+                            <button id="btn-add-class"
+                                class="gradient-primary text-white px-8 rounded-xl font-bold hover:shadow-lg active:scale-95 transition-all">Add
+                                Class</button>
+                        </div>
+                        <ul id="admin-class-list" class="space-y-3"></ul>
+                    </div>
+
+                    <div id="admin-students" class="tab-pane hidden space-y-6">
+                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                            <span
+                                class="w-10 h-10 rounded-xl gradient-success flex items-center justify-center text-white text-lg">👥</span>
+                            Manage Students
+                        </h3>
+                        <select id="admin-select-class"
+                            class="w-full p-4 rounded-xl border-2 border-slate-200 bg-white font-semibold shadow-sm"></select>
+                        <div class="glass-effect p-6 rounded-2xl border-2 border-white space-y-4">
+                            <input type="text" id="input-student-name" placeholder="Student Name"
+                                class="p-4 rounded-xl border-2 border-slate-200 w-full font-medium shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <label for="input-student-photo"
+                                    class="cursor-pointer bg-white border-2 border-dashed border-slate-300 text-slate-600 px-6 py-4 rounded-xl hover:bg-slate-50 font-bold flex-1 text-center transition-all shadow-sm">
+                                    📷 Upload Photo
+                                </label>
+                                <input type="file" id="input-student-photo" accept="image/*" class="hidden">
+                                <span id="file-name-display" class="text-xs text-slate-400 truncate max-w-[120px]">No
+                                    file</span>
+                            </div>
+                            <button id="btn-add-student"
+                                class="gradient-success text-white py-4 rounded-xl font-bold w-full shadow-lg hover:shadow-xl transition-all">Add
+                                Student</button>
+                        </div>
+
+                        <div class="mt-6">
+                            <h4 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-3">Student List
+                                (Click to View History)</h4>
+                            <ul id="admin-student-list" class="space-y-2 max-h-[400px] overflow-y-auto pr-2"></ul>
+                        </div>
+                    </div>
+
+                    <div id="admin-questions" class="tab-pane hidden space-y-6">
+                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                            <span
+                                class="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center text-white text-lg">❓</span>
+                            Question Sets
+                        </h3>
+                        <div class="flex gap-3">
+                            <input type="text" id="input-set-name" placeholder="Set Name (e.g. Fiqh)"
+                                class="flex-1 p-4 rounded-xl border-2 border-slate-200 font-medium shadow-sm">
+                            <button id="btn-add-set"
+                                class="gradient-gold text-white px-8 rounded-xl font-bold hover:shadow-lg active:scale-95 transition-all">Create
+                                Set</button>
+                        </div>
+                        <div id="question-set-editor"
+                            class="hidden glass-effect p-6 rounded-2xl border-2 border-white mt-6">
+                            <h4 id="editing-set-name" class="font-black mb-4 text-primary-600 text-lg">Editing...</h4>
+
+                            <!-- Question Type Selector -->
+                            <div class="flex gap-4 mb-4 p-4 bg-slate-50 rounded-xl">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="question-type" value="text" checked
+                                        class="w-4 h-4 text-primary-600">
+                                    <span class="font-bold text-slate-700">📝 Text Question</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="question-type" value="mcq"
+                                        class="w-4 h-4 text-primary-600">
+                                    <span class="font-bold text-slate-700">🎯 MCQ (4 Options)</span>
+                                </label>
+                            </div>
+
+                            <!-- Question Text -->
+                            <div class="mb-4">
+                                <label
+                                    class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Question</label>
+                                <textarea id="input-question-text" rows="2" placeholder="Type question..."
+                                    class="w-full p-4 rounded-xl border-2 border-slate-200 resize-none font-medium shadow-sm"></textarea>
+                            </div>
+
+                            <!-- MCQ Options (hidden by default) -->
+                            <div id="mcq-options-container" class="hidden mb-4 space-y-3">
+                                <label
+                                    class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Options
+                                    (Mark correct answer)</label>
+                                <div class="grid grid-cols-1 gap-2">
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100">
+                                        <input type="radio" name="correct-option" value="0"
+                                            class="w-5 h-5 text-emerald-600">
+                                        <span class="font-bold text-slate-600 w-6">A.</span>
+                                        <input type="text" id="option-0" placeholder="Option A"
+                                            class="flex-1 p-2 rounded-lg border border-slate-200 font-medium">
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100">
+                                        <input type="radio" name="correct-option" value="1"
+                                            class="w-5 h-5 text-emerald-600">
+                                        <span class="font-bold text-slate-600 w-6">B.</span>
+                                        <input type="text" id="option-1" placeholder="Option B"
+                                            class="flex-1 p-2 rounded-lg border border-slate-200 font-medium">
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100">
+                                        <input type="radio" name="correct-option" value="2"
+                                            class="w-5 h-5 text-emerald-600">
+                                        <span class="font-bold text-slate-600 w-6">C.</span>
+                                        <input type="text" id="option-2" placeholder="Option C"
+                                            class="flex-1 p-2 rounded-lg border border-slate-200 font-medium">
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100">
+                                        <input type="radio" name="correct-option" value="3"
+                                            class="w-5 h-5 text-emerald-600">
+                                        <span class="font-bold text-slate-600 w-6">D.</span>
+                                        <input type="text" id="option-3" placeholder="Option D"
+                                            class="flex-1 p-2 rounded-lg border border-slate-200 font-medium">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="btn-add-question"
+                                class="w-full bg-slate-800 text-white py-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all shadow-lg">
+                                Add Question
+                            </button>
+
+                            <ul id="admin-question-list" class="space-y-2 max-h-[350px] overflow-y-auto mt-6"></ul>
+                        </div>
+                        <ul id="admin-set-list" class="space-y-3 mt-6"></ul>
+                    </div>
+
+                    <div id="admin-punishments" class="tab-pane hidden space-y-6">
+                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                            <span
+                                class="w-10 h-10 rounded-xl gradient-danger flex items-center justify-center text-white text-lg">⚡</span>
+                            Punishment Configuration
+                        </h3>
+                        <div class="glass-effect p-6 rounded-2xl border-l-4 border-red-500">
+                            <input type="text" id="input-punishment-name" placeholder="Name (e.g. SubhanAllah)"
+                                class="w-full p-4 mb-3 rounded-xl border-2 border-slate-200 font-medium shadow-sm">
+                            <div class="flex gap-3">
+                                <input type="number" id="input-punishment-min" placeholder="Min" value="5"
+                                    class="w-1/2 p-4 rounded-xl border-2 border-slate-200 font-bold shadow-sm">
+                                <input type="number" id="input-punishment-max" placeholder="Max" value="20"
+                                    class="w-1/2 p-4 rounded-xl border-2 border-slate-200 font-bold shadow-sm">
+                            </div>
+                            <button id="btn-add-punishment"
+                                class="w-full gradient-danger text-white py-4 rounded-xl mt-4 font-bold shadow-lg hover:shadow-xl transition-all">Add
+                                Punishment</button>
+                        </div>
+                        <ul id="admin-punishment-list" class="space-y-3 mt-6"></ul>
+                    </div>
+
+                    <div id="admin-settings" class="tab-pane hidden space-y-6">
+                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                            <span
+                                class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white text-lg">⚙️</span>
+                            App Settings
+                        </h3>
+                        <div
+                            class="flex items-center justify-between glass-effect p-6 rounded-2xl border-2 border-white">
+                            <label class="font-bold text-slate-700 text-lg">Cards to Deal:</label>
+                            <input type="number" id="setting-card-count" min="1" max="10" value="3"
+                                class="w-24 p-3 rounded-xl border-2 border-slate-200 text-center font-black text-xl shadow-sm">
+                        </div>
+                        <hr class="border-slate-200">
+                        <div class="pt-4">
+                            <button id="btn-reset-data"
+                                class="w-full py-5 rounded-2xl border-4 border-red-200 bg-red-50 text-red-600 font-black text-lg hover:bg-red-100 transition-all flex items-center justify-center gap-3">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path
+                                        d="M12 2v6m0 0l-3-3m3 3l3-3M12 14v6m0 0l-3-3m3 3l3-3M2 12h6m0 0L5 9m3 3l-3 3m8 0h6m0 0l-3-3m3 3l-3 3" />
+                                </svg>
+                                Reset All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Dashboard -->
+            <section id="view-dashboard" class="view hidden p-8 space-y-8">
+                <div class="text-center mb-8 animate-slide-in">
+                    <h2 class="text-5xl font-black text-transparent bg-clip-text gradient-primary mb-3">🏆 Student
+                        Rankings</h2>
+                    <p class="text-slate-600 font-semibold text-lg">Top performers across all classes</p>
+                </div>
+
+                <div id="dashboard-content" class="space-y-6">
+                    <!-- Dashboard content will be injected here -->
+                </div>
+            </section>
+
+            <!-- View: Student Profile -->
+            <section id="view-student-profile" class="view hidden p-8 space-y-8">
+                <div class="flex items-center gap-4 mb-6">
+                    <button id="btn-back-profile"
+                        class="text-primary-600 font-bold hover:bg-primary-50 px-5 py-3 rounded-xl transition-all flex items-center gap-2 shadow-sm">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                        </svg>
+                        Back
+                    </button>
+                    <h2 class="text-3xl font-black text-slate-800">Student Profile</h2>
+                </div>
+                <div
+                    class="glass-effect p-10 rounded-3xl shadow-2xl border-2 border-white flex flex-col items-center text-center animate-slide-in">
+                    <div class="relative mb-6">
+                        <img id="profile-photo" src="" alt="Student"
+                            class="w-40 h-40 rounded-3xl object-cover border-4 border-white shadow-2xl">
+                        <div
+                            class="absolute -bottom-3 -right-3 w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center text-white text-2xl shadow-xl">
+                            🎓
+                        </div>
+                    </div>
+                    <h2 id="profile-name" class="text-4xl font-black text-slate-800 mb-8">Student Name</h2>
+                    <div class="glass-effect p-8 rounded-3xl w-full max-w-sm border-2 border-white shadow-lg">
+                        <span class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-2">Total
+                            Punishments</span>
+                        <span class="text-7xl font-black text-transparent bg-clip-text gradient-danger"
+                            id="profile-total-punishments">0</span>
+                    </div>
+                </div>
+                <div class="glass-effect p-8 rounded-3xl shadow-xl border-2 border-white">
+                    <h3 class="font-black text-2xl mb-6 text-slate-800 flex items-center gap-3">
+                        <span
+                            class="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-white text-sm">📊</span>
+                        History
+                    </h3>
+                    <ul id="profile-history-list" class="space-y-4"></ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modal: History -->
+        <div id="modal-student-history" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
+                onclick="document.getElementById('modal-student-history').classList.add('hidden')"></div>
+
+            <div
+                class="absolute bottom-0 left-0 right-0 md:top-1/2 md:bottom-auto md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 md:w-[700px] glass-effect rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] border-2 border-white">
+                <div
+                    class="p-6 border-b-2 border-slate-100 flex justify-between items-center bg-gradient-to-r from-primary-50 to-transparent">
+                    <h2 id="history-modal-title" class="text-2xl font-black text-slate-800">Student History</h2>
+                    <button id="btn-close-history" class="p-2 rounded-xl hover:bg-white/50 transition-all">
+                        <svg class="w-6 h-6 text-slate-600" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                            fill="none">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-6 bg-slate-50 border-b-2 border-slate-100">
+                    <div class="flex flex-wrap gap-3 items-end">
+                        <div class="flex-1 min-w-[140px]">
+                            <label
+                                class="block text-xs font-black text-slate-500 mb-2 uppercase tracking-wider">From</label>
+                            <input type="date" id="history-filter-start"
+                                class="w-full p-3 text-sm rounded-xl border-2 border-slate-200 shadow-sm font-medium">
+                        </div>
+                        <div class="flex-1 min-w-[140px]">
+                            <label
+                                class="block text-xs font-black text-slate-500 mb-2 uppercase tracking-wider">To</label>
+                            <input type="date" id="history-filter-end"
+                                class="w-full p-3 text-sm rounded-xl border-2 border-slate-200 shadow-sm font-medium">
+                        </div>
+                        <button id="btn-apply-filter"
+                            class="bg-slate-800 text-white px-6 py-3 rounded-xl text-sm font-bold h-[46px] shadow-md hover:shadow-lg active:scale-95 transition-all">Filter</button>
+                    </div>
+                </div>
+
+                <div id="admin-history-list" class="flex-1 overflow-y-auto p-6 space-y-4 bg-white min-h-[350px]">
+                    <!-- Items -->
+                </div>
+
+                <div
+                    class="p-5 border-t-2 border-slate-100 bg-gradient-to-r from-slate-50 to-transparent md:rounded-b-3xl text-center text-xs text-slate-400 font-medium">
+                    Activity records
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Generic Confirmation Modal -->
+    <div id="generic-confirm-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
+            onclick="App.closeGenericConfirm()"></div>
+
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md">
+            <div class="glass-effect rounded-3xl shadow-2xl border-2 border-white p-8 text-center animate-slide-in">
+                <div id="confirm-icon-container"
+                    class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center">
+                    <!-- Icon will be injected -->
+                </div>
+
+                <h3 id="confirm-title" class="text-2xl font-black text-slate-800 mb-3">Confirm Action</h3>
+                <p id="confirm-message" class="text-slate-600 mb-8">Are you sure you want to proceed?</p>
+
+                <div class="flex gap-3">
+                    <button onclick="App.closeGenericConfirm()"
+                        class="flex-1 py-4 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 active:scale-95 transition-all">
+                        Cancel
+                    </button>
+                    <button id="confirm-action-btn" onclick="App.executeConfirmedAction()"
+                        class="flex-1 py-4 rounded-xl text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal for Punishment Completion -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
+            onclick="App.closeConfirmModal()"></div>
+
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md">
+            <div class="glass-effect rounded-3xl shadow-2xl border-2 border-white p-8 text-center animate-slide-in">
+                <div class="w-20 h-20 rounded-full gradient-success mx-auto mb-6 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+
+                <h3 class="text-2xl font-black text-slate-800 mb-3">Mark as Completed?</h3>
+                <p class="text-slate-600 mb-2 font-semibold" id="confirm-punishment-name">Punishment Name</p>
+                <p class="text-slate-500 text-sm mb-8">Did you complete this punishment?</p>
+
+                <div class="flex gap-3">
+                    <button onclick="App.closeConfirmModal()"
+                        class="flex-1 py-4 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 active:scale-95 transition-all">
+                        Cancel
+                    </button>
+                    <button onclick="App.confirmCompletePunishment()"
+                        class="flex-1 py-4 rounded-xl gradient-success text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all">
+                        Yes, Completed!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-10 left-1/2 transform -translate-x-1/2 glass-effect border-2 border-white text-slate-800 px-8 py-4 rounded-2xl shadow-2xl z-50 hidden flex items-center gap-3 font-bold">
+        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <script src="script.js"></script>
+    <!-- Edit Student Modal -->
+    <div id="modal-edit-student" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
+            onclick="App.closeEditStudentModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-lg">
+            <div
+                class="glass-effect rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in">
+                <div class="gradient-primary p-6 text-white flex justify-between items-center">
+                    <h3 class="text-2xl font-black">Edit Student</h3>
+                    <button onclick="App.closeEditStudentModal()"
+                        class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                            <path d="M18 6L6 18M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-8 space-y-6">
+                    <div class="flex justify-center mb-4">
+                        <div class="relative group">
+                            <img id="edit-student-photo-preview" src=""
+                                class="w-32 h-32 rounded-3xl object-cover border-4 border-white shadow-xl bg-slate-100">
+                            <label for="input-edit-student-photo"
+                                class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 cursor-pointer rounded-3xl transition-opacity">
+                                <span class="text-white text-xs font-bold uppercase tracking-widest">Change</span>
+                            </label>
+                            <input type="file" id="input-edit-student-photo" class="hidden" accept="image/*"
+                                onchange="App.handleEditPhotoPreview(event)">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Full
+                                Name</label>
+                            <input type="text" id="input-edit-student-name"
+                                class="w-full p-4 rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 transition-all">
+                        </div>
+
+                        <div>
+                            <label
+                                class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Class</label>
+                            <select id="select-edit-student-class"
+                                class="w-full p-4 rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 appearance-none bg-white">
+                                <!-- Options injected dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button onclick="App.closeEditStudentModal()"
+                            class="flex-1 py-4 rounded-2xl bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 active:scale-95 transition-all">Cancel</button>
+                        <button onclick="App.saveUpdatedStudent()"
+                            class="flex-1 py-4 rounded-2xl gradient-primary text-white font-bold shadow-lg shadow-primary-200 hover:shadow-xl active:scale-95 transition-all">Save
+                            Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
