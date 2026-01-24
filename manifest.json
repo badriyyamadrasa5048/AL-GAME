@@ -1,7 +1,7 @@
 {
-  "name": "Madrasa Quiz App",
-  "short_name": "Quiz App",
-  "description": "Interactive quiz game for students with MCQ and text questions",
+  "name": "AL GAME - Islamic Learning Platform",
+  "short_name": "AL GAME",
+  "description": "Islamic Learning Platform - Interactive quiz game for students with MCQ and text questions",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",

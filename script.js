@@ -237,6 +237,7 @@ const App = {
     selectedSetId: null,
     historyStudentId: null,
     currentQuestionText: null,
+    deferredInstallPrompt: null, // Store install prompt
 
     init() {
         SoundManager.init();
@@ -244,11 +245,73 @@ const App = {
 
         this.cacheDOM();
         this.bindEvents();
+        this.setupPWAInstall(); // Setup PWA install
         this.renderHome();
 
         if (DataManager.getPunishments().length === 0) {
             DataManager.addPunishment('SubhanAllah', 33, 33);
             DataManager.addPunishment('Sit-ups', 5, 20);
+        }
+    },
+
+    setupPWAInstall() {
+        // Listen for beforeinstallprompt event
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent default browser install prompt
+            e.preventDefault();
+            // Store the event for later use
+            this.deferredInstallPrompt = e;
+            // Show install button
+            const installBtn = document.getElementById('btn-install-app');
+            if (installBtn) {
+                installBtn.classList.remove('hidden');
+            }
+        });
+
+        // Hide install button if app is already installed
+        window.addEventListener('appinstalled', () => {
+            const installBtn = document.getElementById('btn-install-app');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+            }
+            this.deferredInstallPrompt = null;
+            this.toast('App installed successfully! 🎉');
+        });
+
+        // Check if running as installed PWA
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            const installBtn = document.getElementById('btn-install-app');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+            }
+        }
+    },
+
+    async installApp() {
+        if (!this.deferredInstallPrompt) {
+            this.toast('App is already installed or cannot be installed');
+            return;
+        }
+
+        // Show the install prompt
+        this.deferredInstallPrompt.prompt();
+
+        // Wait for the user's response
+        const { outcome } = await this.deferredInstallPrompt.userChoice;
+
+        if (outcome === 'accepted') {
+            console.log('User accepted the install prompt');
+        } else {
+            console.log('User dismissed the install prompt');
+        }
+
+        // Clear the deferred prompt
+        this.deferredInstallPrompt = null;
+
+        // Hide install button
+        const installBtn = document.getElementById('btn-install-app');
+        if (installBtn) {
+            installBtn.classList.add('hidden');
         }
     },
 
@@ -312,6 +375,11 @@ const App = {
             document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
             document.getElementById('icon-sound-off').classList.toggle('hidden', on);
             if (on && SoundManager.ctx.state === 'suspended') SoundManager.ctx.resume();
+        };
+
+        document.getElementById('btn-install-app').onclick = () => {
+            SoundManager.playButton();
+            this.installApp();
         };
 
         // Admin Tabs
