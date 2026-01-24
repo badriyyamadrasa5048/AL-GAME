@@ -267,7 +267,8 @@ const App = {
                 quiz: document.getElementById('view-quiz'),
                 admin: document.getElementById('view-admin'),
                 profile: document.getElementById('view-student-profile'),
-                dashboard: document.getElementById('view-dashboard')
+                dashboard: document.getElementById('view-dashboard'),
+                setEditor: document.getElementById('view-set-editor')
             },
             homeClassGrid: document.getElementById('class-list-grid'),
             studentListGrid: document.getElementById('student-list-grid'),
@@ -279,6 +280,7 @@ const App = {
                 phase2: document.getElementById('punishment-phase'),
                 questionContainer: document.getElementById('question-cards-container'),
                 questionDisplay: document.getElementById('active-question-display'),
+                mcqContainer: document.getElementById('mcq-answer-container'),
                 questionText: document.getElementById('question-text'),
                 punishmentContainer: document.getElementById('punishment-cards-container'),
                 punishmentAction: document.getElementById('punishment-action-area'),
@@ -294,7 +296,6 @@ const App = {
                 setList: document.getElementById('admin-set-list'),
                 punishmentList: document.getElementById('admin-punishment-list'),
                 classSelect: document.getElementById('admin-select-class'),
-                questionsEditor: document.getElementById('question-set-editor'),
                 questionList: document.getElementById('admin-question-list'),
                 historyList: document.getElementById('admin-history-list')
             }
@@ -337,7 +338,9 @@ const App = {
         document.getElementById('admin-select-class').onchange = () => this.renderAdminStudentList();
 
         document.getElementById('btn-add-set').onclick = () => this.handleAdminAddSet();
+        document.getElementById('btn-add-set').onclick = () => this.handleAdminAddSet();
         document.getElementById('btn-add-question').onclick = () => this.handleAdminAddQuestion();
+        document.getElementById('btn-cancel-edit-question').onclick = () => this.cancelEditQuestion();
 
         document.getElementById('btn-add-punishment').onclick = () => this.handleAdminAddPunishment();
 
@@ -367,6 +370,7 @@ const App = {
 
         document.getElementById('btn-close-history').onclick = () => document.getElementById('modal-student-history').classList.add('hidden');
         document.getElementById('btn-apply-filter').onclick = () => this.filterHistory();
+        document.getElementById('btn-filter-today').onclick = () => this.filterHistoryToday();
 
         this.dom.quiz.btnCorrect.onclick = () => this.handleQuizCorrect();
         this.dom.quiz.btnWrong.onclick = () => this.handleQuizWrong();
@@ -379,9 +383,25 @@ const App = {
     },
 
     showView(viewName) {
-        Object.values(this.dom.views).forEach(el => el.classList.add('hidden'));
-        this.dom.views[viewName].classList.remove('hidden');
+        Object.values(this.dom.views).forEach(el => el && el.classList.add('hidden'));
+        if (this.dom.views[viewName]) this.dom.views[viewName].classList.remove('hidden');
         window.scrollTo(0, 0);
+
+        // Header and App Container Full Screen Logic
+        const header = document.getElementById('main-header');
+        const app = document.getElementById('app');
+
+        if (viewName === 'quiz' || viewName === 'setEditor') {
+            document.body.classList.remove('p-4');
+            header.classList.add('hidden');
+            app.classList.remove('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'my-4', 'shadow-2xl', 'glass-effect');
+            app.classList.add('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
+        } else {
+            document.body.classList.add('p-4');
+            header.classList.remove('hidden');
+            app.classList.remove('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
+            app.classList.add('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'shadow-2xl', 'glass-effect');
+        }
     },
 
     // Generic Confirmation Modal System
@@ -821,7 +841,11 @@ const App = {
         this.dom.quiz.phase1.classList.remove('hidden');
         this.dom.quiz.phase2.classList.add('hidden');
 
-        this.dom.quiz.questionDisplay.classList.add('hidden');
+        // Hide answer areas initially
+        if (this.dom.quiz.mcqContainer) this.dom.quiz.mcqContainer.classList.add('hidden');
+        if (this.dom.quiz.questionDisplay) this.dom.quiz.questionDisplay.classList.add('hidden');
+        if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
+
         this.dom.quiz.questionContainer.innerHTML = '';
         this.dom.quiz.questionContainer.classList.remove('hidden');
 
@@ -829,8 +853,12 @@ const App = {
         let count = DataManager.getSettings().cardCount || 3;
         if (count > 6) count = 6;
 
+        // Shuffle questions to ensure random selection each time
+        const shuffledQuestions = [...qSet.questions].sort(() => Math.random() - 0.5);
+
         for (let i = 0; i < count; i++) {
-            const randomQ = qSet.questions[Math.floor(Math.random() * qSet.questions.length)];
+            // Use modulo to cycle if asking for more cards than questions exist
+            const randomQ = shuffledQuestions[i % shuffledQuestions.length];
 
             const card = document.createElement('div');
             card.className = 'game-card animate-float-in';
@@ -879,41 +907,53 @@ const App = {
     },
 
     revealQuestion(questionData) {
-        // questionData can be either a string (old format) or an object (new MCQ format)
-        const question = typeof questionData === 'string' ? { text: questionData, type: 'text' } : questionData;
+        // Handle various data formats safely
+        let question = typeof questionData === 'string' ? { text: questionData, type: 'text' } : questionData;
 
-        // Ensure type field exists (backward compatibility)
+        // Ensure type exists
         if (!question.type) question.type = 'text';
 
         this.currentQuestion = question;
-        this.currentQuestionText = question.text; // Store for history
+        this.currentQuestionText = question.text;
 
-        // Show cards and appropriate answer UI
-        this.dom.quiz.questionContainer.classList.remove('hidden');
-        this.dom.quiz.questionText.classList.add('hidden');
+        // Show cards area
+        if (this.dom.quiz.questionContainer) this.dom.quiz.questionContainer.classList.remove('hidden');
+        if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
 
-        // Determine which UI to show based on question type
+        // Get containers directly to ensure we have them
         const mcqContainer = document.getElementById('mcq-answer-container');
-        const textButtonsContainer = this.dom.quiz.questionDisplay;
+        const textContainer = document.getElementById('active-question-display');
+
+        if (!mcqContainer || !textContainer) {
+            console.error('Containers not found');
+            return;
+        }
 
         if (question.type === 'mcq' && question.options && question.options.length >= 2) {
-            // MCQ question - show options
-            question.options.forEach((opt, idx) => {
-                const textElem = document.querySelector(`.option-text-${idx}`);
-                if (textElem) textElem.textContent = opt;
-            });
+            // MCQ Logic with Shuffling
+            const shuffled = question.options.map((opt, idx) => ({ text: opt, originalIdx: idx }));
+            shuffled.sort(() => Math.random() - 0.5);
+            this.currentQuestion.shuffledCorrectIndex = shuffled.findIndex(opt => opt.originalIdx === question.correctIndex);
 
-            // Reset option styles
-            document.querySelectorAll('.mcq-option').forEach(opt => {
-                opt.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50');
+            const allButtons = document.querySelectorAll('.mcq-option');
+            allButtons.forEach((btn, idx) => {
+                btn.classList.add('hidden');
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50'); // Reset styles
+
+                if (idx < shuffled.length) {
+                    const textSpan = btn.querySelector('span[class*="option-text"]');
+                    if (textSpan) textSpan.textContent = shuffled[idx].text;
+                    btn.classList.remove('hidden');
+                }
             });
 
             mcqContainer.classList.remove('hidden');
-            textButtonsContainer.classList.add('hidden');
+            textContainer.classList.add('hidden');
         } else {
-            // Text question - show correct/wrong buttons
+            // Text Question Logic - FORCE SHOW
             mcqContainer.classList.add('hidden');
-            textButtonsContainer.classList.remove('hidden');
+            textContainer.classList.remove('hidden');
+            textContainer.style.display = 'flex'; // Force display just in case
         }
     },
 
@@ -967,12 +1007,28 @@ const App = {
     },
 
     startPunishmentPhase() {
+        // Explicitly hide question elements
+        const qContainer = document.getElementById('question-cards-container');
+        const qText = document.getElementById('question-text');
+        const mcq = document.getElementById('mcq-answer-container');
+        const inputBtns = document.getElementById('active-question-display');
+
+        if (qContainer) qContainer.classList.add('hidden');
+        if (qText) qText.classList.add('hidden');
+        if (mcq) mcq.classList.add('hidden');
+        if (inputBtns) inputBtns.classList.add('hidden');
+
         this.dom.quiz.phase1.classList.add('hidden');
         this.dom.quiz.phase2.classList.remove('hidden');
 
         const container = this.dom.quiz.punishmentContainer;
         container.innerHTML = '';
-        container.classList.remove('hidden');
+        // Add horizontal flex layout - NO WRAP to keep all 3 cards in one row
+        container.className = 'flex flex-row justify-center items-center gap-4 md:gap-6';
+
+        // Hide result display and action button
+        const resultDisplay = document.getElementById('punishment-result-display');
+        if (resultDisplay) resultDisplay.classList.add('hidden');
         this.dom.quiz.punishmentAction.classList.add('hidden');
 
         const count = 3;
@@ -1009,12 +1065,31 @@ const App = {
 
     revealPunishment(p) {
         SoundManager.playPunishment();
+
+        // Hide flip cards, show result display
         this.dom.quiz.punishmentContainer.classList.add('hidden');
+        const resultDisplay = document.getElementById('punishment-result-display');
+        if (resultDisplay) resultDisplay.classList.remove('hidden');
+
         this.dom.quiz.punishmentAction.classList.remove('hidden');
 
         const count = Math.floor(Math.random() * (p.max - p.min + 1)) + p.min;
-        this.dom.quiz.punishmentName.innerText = p.name;
-        this.dom.quiz.punishmentCount.innerText = count;
+
+        // Set punishment name
+        if (this.dom.quiz.punishmentName) {
+            this.dom.quiz.punishmentName.textContent = p.name;
+        }
+        // Fallback direct access
+        const nameEl = document.getElementById('punishment-name-display');
+        if (nameEl) nameEl.textContent = p.name;
+
+        // Set punishment count
+        if (this.dom.quiz.punishmentCount) {
+            this.dom.quiz.punishmentCount.textContent = count;
+        }
+        // Fallback direct access
+        const countEl = document.getElementById('punishment-count-display');
+        if (countEl) countEl.textContent = count;
 
         this.pendingPunishment = { name: p.name, count };
     },
@@ -1030,6 +1105,20 @@ const App = {
             this.pendingPunishment = null;
         }
         this.renderClassDetail(this.currentClassId);
+    },
+
+    confirmExitQuiz() {
+        this.showConfirm({
+            title: 'Exit Quiz?',
+            message: 'Are you sure you want to exit this quiz session?',
+            confirmText: 'Yes, Exit',
+            confirmColor: 'gradient-danger',
+            icon: 'warning',
+            onConfirm: () => {
+                SoundManager.playButton();
+                this.renderClassDetail(this.currentClassId);
+            }
+        });
     },
 
     renderProfile(studentId) {
@@ -1516,6 +1605,13 @@ const App = {
             this.toast('Student Deleted');
         });
     },
+    filterHistoryToday() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('history-filter-start').value = today;
+        document.getElementById('history-filter-end').value = today;
+        this.filterHistory();
+    },
+
     filterHistory() {
         if (!this.historyStudentId) return;
         const s = DataManager.getStudent(this.historyStudentId);
@@ -1702,8 +1798,8 @@ const App = {
     editSet(id) {
         this.editingSetId = id;
         const set = DataManager.getSets().find(s => s.id === id);
-        this.dom.admin.questionsEditor.classList.remove('hidden');
-        document.getElementById('editing-set-name').innerText = 'Editing: ' + set.name;
+        this.showView('setEditor');
+        document.getElementById('editor-set-name').innerText = 'Editing: ' + set.name;
         this.renderAdminQuestionList();
     },
 
@@ -1721,24 +1817,27 @@ const App = {
 
         let q;
         if (questionType === 'mcq') {
-            // Get all 4 options
             const options = [
                 document.getElementById('option-0').value.trim(),
                 document.getElementById('option-1').value.trim(),
                 document.getElementById('option-2').value.trim(),
                 document.getElementById('option-3').value.trim()
-            ];
+            ].filter(opt => opt);
 
-            // Validate all options are filled
-            if (options.some(opt => !opt)) {
-                this.toast('Please fill all 4 options');
+            if (options.length < 2) {
+                this.toast('Please fill at least options A and B');
                 return;
             }
 
-            // Get correct answer
             const correctOption = document.querySelector('input[name="correct-option"]:checked');
             if (!correctOption) {
                 this.toast('Please select the correct answer');
+                return;
+            }
+
+            const correctIndex = parseInt(correctOption.value);
+            if (correctIndex >= options.length) {
+                this.toast('Correct answer must be one of the filled options');
                 return;
             }
 
@@ -1746,15 +1845,8 @@ const App = {
                 text: input.value.trim(),
                 type: 'mcq',
                 options: options,
-                correctIndex: parseInt(correctOption.value)
+                correctIndex: correctIndex
             };
-
-            // Clear option inputs
-            for (let i = 0; i < 4; i++) {
-                document.getElementById(`option-${i}`).value = '';
-            }
-            // Reset correct option selection
-            document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
         } else {
             q = {
                 text: input.value.trim(),
@@ -1762,12 +1854,62 @@ const App = {
             };
         }
 
-        set.questions.push(q);
+        if (this.editingQuestionIndex !== null && this.editingQuestionIndex !== undefined) {
+            // Update existing question
+            set.questions[this.editingQuestionIndex] = q;
+            this.editingQuestionIndex = null;
+            document.getElementById('btn-add-question-text').textContent = 'Add Question';
+            document.getElementById('btn-cancel-edit-question').classList.add('hidden');
+            this.toast('Question updated');
+        } else {
+            // Add new question
+            set.questions.push(q);
+            this.toast('Question added');
+        }
+
         DataManager.updateSet(set.id, set.questions);
+
+        // Reset form
         input.value = '';
+        for (let i = 0; i < 4; i++) {
+            document.getElementById(`option-${i}`).value = '';
+        }
+        document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
+        document.querySelector('input[name="question-type"][value="text"]').click();
+
         this.renderAdminQuestionList();
         this.renderAdminSetList();
-        this.toast('Question added');
+    },
+
+    editQuestion(idx) {
+        const set = DataManager.getSets().find(s => s.id === this.editingSetId);
+        if (!set || !set.questions[idx]) return;
+
+        const q = set.questions[idx];
+        this.editingQuestionIndex = idx;
+
+        document.getElementById('btn-add-question-text').textContent = 'Update Question';
+        document.getElementById('btn-cancel-edit-question').classList.remove('hidden');
+        document.getElementById('input-question-text').value = q.text;
+
+        if (q.type === 'mcq') {
+            document.querySelector('input[name="question-type"][value="mcq"]').click();
+            // Populate options
+            for (let i = 0; i < 4; i++) {
+                const input = document.getElementById(`option-${i}`);
+                if (q.options[i]) input.value = q.options[i];
+                else input.value = '';
+            }
+            // Select correct answer
+            const radio = document.querySelector(`input[name="correct-option"][value="${q.correctIndex}"]`);
+            if (radio) radio.checked = true;
+        } else {
+            document.querySelector('input[name="question-type"][value="text"]').click();
+        }
+
+        // Scroll to editor input
+        const input = document.getElementById('input-question-text');
+        if (input) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
 
     renderAdminQuestionList() {
@@ -1799,6 +1941,22 @@ const App = {
             `;
             ul.appendChild(li);
         });
+    },
+
+    cancelEditQuestion() {
+        this.editingQuestionIndex = null;
+        document.getElementById('btn-add-question-text').textContent = 'Add Question';
+        document.getElementById('btn-cancel-edit-question').classList.add('hidden');
+        document.getElementById('input-question-text').value = '';
+
+        // Reset options
+        for (let i = 0; i < 4; i++) {
+            document.getElementById(`option-${i}`).value = '';
+        }
+        document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
+        document.querySelector('input[name="question-type"][value="text"]').click();
+
+        this.toast('Edit Cancelled');
     },
 
     deleteQuestion(idx) {
