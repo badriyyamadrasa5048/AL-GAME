@@ -5,6 +5,13 @@
  */
 
 /* =========================================
+   SUPABASE CONFIGURATION
+   ========================================= */
+const SUPABASE_URL = 'https://fybannbgmcswczozqgmd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_eC8JcTMp8tUPh1S4UfNL7A_OSDUvOIS';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* =========================================
    SOUND MANAGER (Web Audio API)
    ========================================= */
 const SoundManager = {
@@ -73,131 +80,230 @@ const SoundManager = {
 /* =========================================
    DATA MANAGER (LocalStorage)
    ========================================= */
+/* =========================================
+   DATA MANAGER (LocalStorage + Supabase Sync)
+   ========================================= */
 const DataManager = {
-    init() {
+    isSyncing: false,
+
+    async init() {
+        // Initialize local storage if empty to prevent errors before sync
         if (!localStorage.getItem('madrasa_classes')) localStorage.setItem('madrasa_classes', JSON.stringify([]));
         if (!localStorage.getItem('madrasa_students')) localStorage.setItem('madrasa_students', JSON.stringify([]));
         if (!localStorage.getItem('madrasa_sets')) localStorage.setItem('madrasa_sets', JSON.stringify([]));
         if (!localStorage.getItem('madrasa_punishments')) localStorage.setItem('madrasa_punishments', JSON.stringify([]));
         if (!localStorage.getItem('madrasa_settings')) localStorage.setItem('madrasa_settings', JSON.stringify({ cardCount: 3 }));
+
+        // Initial sync from cloud (blocking for consistency on first load)
+        await this.syncWithCloud();
     },
 
     uuid() {
         return Date.now().toString(36) + Math.random().toString(36).substr(2);
     },
 
+    // UI Feedback for Sync Status
+    showSyncing() {
+        this.isSyncing = true;
+        const icon = document.getElementById('icon-sync');
+        if (icon) icon.classList.add('animate-spin');
+    },
+
+    hideSyncing() {
+        this.isSyncing = false;
+        const icon = document.getElementById('icon-sync');
+        if (icon) icon.classList.remove('animate-spin');
+    },
+
+    // CRITICAL: Cloud Synchronization Logic
+    async syncWithCloud() {
+        if (!window.supabase) return;
+        this.showSyncing();
+        try {
+            // Fetch all tables
+            const [classes, students, sets, punishments, settings] = await Promise.all([
+                supabase.from('classes').select('*'),
+                supabase.from('students').select('*'),
+                supabase.from('question_sets').select('*'),
+                supabase.from('punishments').select('*'),
+                supabase.from('settings').select('*').eq('id', 'global').single()
+            ]);
+
+            // If we have cloud data, update local storage
+            if (classes.data) localStorage.setItem('madrasa_classes', JSON.stringify(classes.data));
+            if (students.data) localStorage.setItem('madrasa_students', JSON.stringify(students.data));
+            if (sets.data) localStorage.setItem('madrasa_sets', JSON.stringify(sets.data));
+            if (punishments.data) localStorage.setItem('madrasa_punishments', JSON.stringify(punishments.data));
+            if (settings.data) localStorage.setItem('madrasa_settings', JSON.stringify(settings.data));
+
+            console.log('Sync complete: Data updated from Supabase');
+        } catch (e) {
+            console.error('Cloud synchronization failed', e);
+        } finally {
+            this.hideSyncing();
+            // Refresh UI if App is initialized
+            if (window.App && typeof App.renderHome === 'function') App.renderHome();
+        }
+    },
+
+    // Background push helper to avoid blocking UI
+    async push(table, id, data) {
+        if (!window.supabase) return;
+        try {
+            const { error } = await supabase.from(table).upsert({ id, ...data });
+            if (error) throw error;
+        } catch (e) {
+            console.error(`Failed to push to ${table}`, e);
+        }
+    },
+
+    // Background delete helper
+    async remove(table, id) {
+        if (!window.supabase) return;
+        try {
+            await supabase.from(table).delete().eq('id', id);
+        } catch (e) {
+            console.error(`Failed to delete from ${table}`, e);
+        }
+    },
+
+    /* --- CLASSES --- */
     getClasses() { return JSON.parse(localStorage.getItem('madrasa_classes')); },
     addClass(name) {
+        const id = this.uuid();
         const list = this.getClasses();
-        list.push({ id: this.uuid(), name });
+        const newClass = { id, name };
+        list.push(newClass);
         localStorage.setItem('madrasa_classes', JSON.stringify(list));
+        this.push('classes', id, { name });
     },
     deleteClass(id) {
         const list = this.getClasses().filter(c => c.id !== id);
         localStorage.setItem('madrasa_classes', JSON.stringify(list));
-        // Cleanup students
-        const students = this.getStudentsRaw().filter(s => s.classId !== id);
-        localStorage.setItem('madrasa_students', JSON.stringify(students));
-    },
+        this.remove('classes', id);
 
+        // Background cleanup students
+        const students = this.getStudentsRaw();
+        const filteredStudents = students.filter(s => s.classId !== id);
+        localStorage.setItem('madrasa_students', JSON.stringify(filteredStudents));
+        // Supabase CASCADE should handle the database side if defined, but we'll be safe
+    },
     updateClass(id, newName) {
         const list = this.getClasses();
         const idx = list.findIndex(c => c.id === id);
         if (idx > -1) {
             list[idx].name = newName;
             localStorage.setItem('madrasa_classes', JSON.stringify(list));
+            this.push('classes', id, { name: newName });
         }
     },
 
+    /* --- STUDENTS --- */
     getStudentsRaw() { return JSON.parse(localStorage.getItem('madrasa_students')); },
     getStudents(classId) { return this.getStudentsRaw().filter(s => s.classId === classId); },
     getStudent(id) { return this.getStudentsRaw().find(s => s.id === id); },
     addStudent(classId, name, photo) {
+        const id = this.uuid();
         const list = this.getStudentsRaw();
-        list.push({
-            id: this.uuid(),
+        const student = {
+            id,
             classId,
             name,
             photo,
             totalPunishments: 0,
-            history: []
-        });
+            totalCorrect: 0,
+            history: [],
+            answeredQuestions: {}
+        };
+        list.push(student);
         localStorage.setItem('madrasa_students', JSON.stringify(list));
+        this.push('students', id, student);
     },
     deleteStudent(id) {
         const list = this.getStudentsRaw().filter(s => s.id !== id);
         localStorage.setItem('madrasa_students', JSON.stringify(list));
+        this.remove('students', id);
     },
-
     updateStudent(id, updates) {
         const list = this.getStudentsRaw();
         const idx = list.findIndex(s => s.id === id);
         if (idx > -1) {
             list[idx] = { ...list[idx], ...updates };
             localStorage.setItem('madrasa_students', JSON.stringify(list));
+            this.push('students', id, list[idx]);
         }
     },
-    addPunishmentToStudent(studentId, punishmentName, count, questionText) {
+    addPunishmentToStudent(studentId, punishmentName, count, questionText, questionSetId = null) {
         const list = this.getStudentsRaw();
-        const studentIndex = list.findIndex(s => s.id === studentId);
-        if (studentIndex > -1) {
-            list[studentIndex].totalPunishments += 1;
-            list[studentIndex].history.unshift({
-                id: Date.now().toString(36) + Math.random().toString(36).substr(2),
-                date: new Date().toISOString(),
+        const idx = list.findIndex(s => s.id === studentId);
+        if (idx > -1) {
+            list[idx].totalPunishments += 1;
+            const now = new Date();
+            list[idx].history.unshift({
+                id: this.uuid(),
+                date: now.toISOString(),
+                timestamp: now.getTime(),
                 type: 'punishment',
-                status: 'pending', // pending, completed
+                status: 'pending',
                 name: punishmentName,
                 count: count,
-                question: questionText || 'Unknown Question'
+                question: questionText || 'Unknown Question',
+                questionSetId: questionSetId
             });
             localStorage.setItem('madrasa_students', JSON.stringify(list));
+            this.push('students', studentId, list[idx]);
         }
     },
-
-    addCorrectAnswerToStudent(studentId, questionText) {
+    addCorrectAnswerToStudent(studentId, questionText, questionSetId = null) {
         const list = this.getStudentsRaw();
-        const studentIndex = list.findIndex(s => s.id === studentId);
-        if (studentIndex > -1) {
-            if (!list[studentIndex].totalCorrect) list[studentIndex].totalCorrect = 0;
-            list[studentIndex].totalCorrect += 1;
-
-            list[studentIndex].history.unshift({
-                id: Date.now().toString(36) + Math.random().toString(36).substr(2),
-                date: new Date().toISOString(),
+        const idx = list.findIndex(s => s.id === studentId);
+        if (idx > -1) {
+            if (!list[idx].totalCorrect) list[idx].totalCorrect = 0;
+            list[idx].totalCorrect += 1;
+            const now = new Date();
+            list[idx].history.unshift({
+                id: this.uuid(),
+                date: now.toISOString(),
+                timestamp: now.getTime(),
                 type: 'correct',
                 status: 'completed',
                 name: 'Correct Answer',
                 count: 0,
-                question: questionText || 'Unknown Question'
+                question: questionText || 'Unknown Question',
+                questionSetId: questionSetId
             });
             localStorage.setItem('madrasa_students', JSON.stringify(list));
+            this.push('students', studentId, list[idx]);
         }
     },
-
     markPunishmentComplete(studentId, historyId) {
         const list = this.getStudentsRaw();
-        const studentIndex = list.findIndex(s => s.id === studentId);
-        if (studentIndex > -1) {
-            const hIndex = list[studentIndex].history.findIndex(h => h.id === historyId);
-            if (hIndex > -1) {
-                list[studentIndex].history[hIndex].status = 'completed';
-                list[studentIndex].history[hIndex].completedDate = new Date().toISOString();
+        const sIdx = list.findIndex(s => s.id === studentId);
+        if (sIdx > -1) {
+            const hIdx = list[sIdx].history.findIndex(h => h.id === historyId);
+            if (hIdx > -1) {
+                list[sIdx].history[hIdx].status = 'completed';
+                list[sIdx].history[hIdx].completedDate = new Date().toISOString();
                 localStorage.setItem('madrasa_students', JSON.stringify(list));
+                this.push('students', studentId, list[sIdx]);
             }
         }
     },
 
-
+    /* --- QUESTION SETS --- */
     getSets() { return JSON.parse(localStorage.getItem('madrasa_sets')); },
     addSet(name) {
+        const id = this.uuid();
         const list = this.getSets();
-        list.push({ id: this.uuid(), name, questions: [] });
+        const set = { id, name, questions: [], allowRepeat: true };
+        list.push(set);
         localStorage.setItem('madrasa_sets', JSON.stringify(list));
+        this.push('question_sets', id, set);
     },
     deleteSet(id) {
         const list = this.getSets().filter(s => s.id !== id);
         localStorage.setItem('madrasa_sets', JSON.stringify(list));
+        this.remove('question_sets', id);
     },
     updateSet(id, questions) {
         const list = this.getSets();
@@ -205,26 +311,48 @@ const DataManager = {
         if (idx > -1) {
             list[idx].questions = questions;
             localStorage.setItem('madrasa_sets', JSON.stringify(list));
+            this.push('question_sets', id, list[idx]);
+        }
+    },
+    saveSetRepeat(id, allowRepeat) {
+        const list = this.getSets();
+        const idx = list.findIndex(s => s.id === id);
+        if (idx > -1) {
+            list[idx].allowRepeat = allowRepeat;
+            localStorage.setItem('madrasa_sets', JSON.stringify(list));
+            this.push('question_sets', id, list[idx]);
         }
     },
 
+    /* --- PUNISHMENTS --- */
     getPunishments() { return JSON.parse(localStorage.getItem('madrasa_punishments')); },
     addPunishment(name, min, max) {
+        const id = this.uuid();
         const list = this.getPunishments();
-        list.push({ id: this.uuid(), name, min: parseInt(min), max: parseInt(max) });
+        const p = { id, name, min: parseInt(min), max: parseInt(max) };
+        list.push(p);
         localStorage.setItem('madrasa_punishments', JSON.stringify(list));
+        this.push('punishments', id, p);
     },
     deletePunishment(id) {
         const list = this.getPunishments().filter(p => p.id !== id);
         localStorage.setItem('madrasa_punishments', JSON.stringify(list));
+        this.remove('punishments', id);
     },
 
+    /* --- SETTINGS --- */
     getSettings() { return JSON.parse(localStorage.getItem('madrasa_settings')); },
-    saveSettings(settings) { localStorage.setItem('madrasa_settings', JSON.stringify(settings)); },
+    saveSettings(settings) {
+        localStorage.setItem('madrasa_settings', JSON.stringify(settings));
+        this.push('settings', 'global', settings);
+    },
 
     resetAll() {
         localStorage.clear();
-        this.init();
+        if (window.supabase) {
+            // Optional: reset cloud as well? Usually no, but we could add a clear cloud button
+        }
+        location.reload();
     }
 };
 
@@ -239,18 +367,39 @@ const App = {
     currentQuestionText: null,
     deferredInstallPrompt: null, // Store install prompt
 
-    init() {
+    async init() {
         SoundManager.init();
-        DataManager.init();
+        await DataManager.init(); // Wait for initial cloud sync
 
         this.cacheDOM();
         this.bindEvents();
         this.setupPWAInstall(); // Setup PWA install
+        this.loadSettings(); // Load settings to UI
+        this.initQuestionTypeLabels(); // Initialize question type ON/OFF labels
         this.renderHome();
 
         if (DataManager.getPunishments().length === 0) {
             DataManager.addPunishment('SubhanAllah', 33, 33);
             DataManager.addPunishment('Sit-ups', 5, 20);
+        }
+    },
+
+    initQuestionTypeLabels() {
+        // Set initial ON/OFF labels for question type toggles
+        const textLabel = document.querySelector('input[name="question-type"][value="text"]')?.parentElement?.querySelector('.text-type-badge');
+        const mcqLabel = document.querySelector('input[name="question-type"][value="mcq"]')?.parentElement?.querySelector('.text-type-badge');
+
+        // Text is default ON, MCQ is OFF
+        if (textLabel) textLabel.textContent = '📝 Text';
+        if (mcqLabel) mcqLabel.textContent = '🎯 MCQ';
+    },
+
+    loadSettings() {
+        // Load card count setting to input
+        const settings = DataManager.getSettings();
+        const cardCountInput = document.getElementById('setting-card-count');
+        if (cardCountInput) {
+            cardCountInput.value = settings.cardCount || 3;
         }
     },
 
@@ -382,6 +531,12 @@ const App = {
             this.installApp();
         };
 
+        document.getElementById('btn-sync-data').onclick = () => {
+            SoundManager.playButton();
+            this.toast('Syncing with cloud...');
+            DataManager.syncWithCloud();
+        };
+
         // Admin Tabs
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.onclick = () => {
@@ -416,10 +571,41 @@ const App = {
         document.querySelectorAll('input[name="question-type"]').forEach(radio => {
             radio.onchange = (e) => {
                 const mcqContainer = document.getElementById('mcq-options-container');
+                const textRadio = document.querySelector('input[name="question-type"][value="text"]');
+                const mcqRadio = document.querySelector('input[name="question-type"][value="mcq"]');
+
+                // Get the label divs
+                const textLabel = textRadio?.parentElement?.querySelector('.text-type-badge');
+                const mcqLabel = mcqRadio?.parentElement?.querySelector('.text-type-badge');
+
                 if (e.target.value === 'mcq') {
                     mcqContainer.classList.remove('hidden');
+
+                    // Update visual states
+                    if (mcqLabel) {
+                        mcqLabel.textContent = '🎯 MCQ';
+                        mcqLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                        mcqLabel.classList.remove('text-slate-500');
+                    }
+                    if (textLabel) {
+                        textLabel.textContent = '📝 Text';
+                        textLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                        textLabel.classList.add('text-slate-500');
+                    }
                 } else {
                     mcqContainer.classList.add('hidden');
+
+                    // Update visual states
+                    if (textLabel) {
+                        textLabel.textContent = '📝 Text';
+                        textLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                        textLabel.classList.remove('text-slate-500');
+                    }
+                    if (mcqLabel) {
+                        mcqLabel.textContent = '🎯 MCQ';
+                        mcqLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                        mcqLabel.classList.add('text-slate-500');
+                    }
                 }
             };
         });
@@ -634,21 +820,90 @@ const App = {
         });
     },
 
-    renderDashboard() {
+    renderDashboard(selectedDate = null, selectedSetId = null) {
         this.showView('dashboard');
         const container = document.getElementById('dashboard-content');
         container.innerHTML = '';
+
+        // Add date AND question set filter at the top
+        const dateFilterDiv = document.createElement('div');
+        dateFilterDiv.className = 'mb-6 bg-white p-4 rounded-2xl shadow-lg border-2 border-slate-100 space-y-4';
+
+        const today = new Date();
+        const dateStr = selectedDate || today.toISOString().split('T')[0];
+
+        // Get all question sets for dropdown
+        const allSets = DataManager.getSets();
+        const setOptions = allSets.map(s =>
+            `<option value="${s.id}" ${selectedSetId === s.id ? 'selected' : ''}>${s.name}</option>`
+        ).join('');
+
+        dateFilterDiv.innerHTML = `
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-slate-800">Student Rankings</h3>
+                        <p class="text-sm text-slate-500 font-medium">Filter by date and question set</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Date</label>
+                    <input type="date" id="ranking-date-picker" value="${dateStr}" 
+                        class="w-full px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Question Set (Optional)</label>
+                    <select id="ranking-set-picker" 
+                        class="w-full px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                        <option value="">All Sets</option>
+                        ${setOptions}
+                    </select>
+                </div>
+                <div>
+                    <button onclick="App.renderDashboard(document.getElementById('ranking-date-picker').value, document.getElementById('ranking-set-picker').value || null)" 
+                        class="w-full px-6 py-2 bg-gradient-to-r from-primary to-purple-600 text-white font-bold rounded-xl hover:shadow-lg transition-all">
+                        Show
+                    </button>
+                </div>
+            </div>
+        `;
+        container.appendChild(dateFilterDiv);
 
         // Get all students from all classes
         const classes = DataManager.getClasses();
         const allStudents = [];
 
+        // Use selected date or today
+        const filterDate = selectedDate ? new Date(selectedDate).toDateString() : today.toDateString();
+
         classes.forEach(cls => {
             const students = DataManager.getStudents(cls.id);
             students.forEach(s => {
-                const correctCount = s.history ? s.history.filter(h => h.type === 'correct').length : 0;
-                const wrongCount = s.history ? s.history.filter(h => h.type === 'punishment').length : 0;
-                const pendingCount = s.history ? s.history.filter(h => h.status === 'pending').length : 0;
+                // Filter history by selected date AND optionally by question set
+                let dateHistory = s.history ? s.history.filter(h => {
+                    if (!h.timestamp) return false;
+                    const histDate = new Date(h.timestamp).toDateString();
+                    return histDate === filterDate;
+                }) : [];
+
+                // Further filter by question set if selected
+                if (selectedSetId && dateHistory.length > 0) {
+                    dateHistory = dateHistory.filter(h => h.questionSetId === selectedSetId);
+                }
+
+                const correctCount = dateHistory.filter(h => h.type === 'correct').length;
+                const wrongCount = dateHistory.filter(h => h.type === 'punishment').length;
+                const pendingCount = dateHistory.filter(h => h.status === 'pending').length;
                 const score = (correctCount * 10) - (wrongCount * 5); // Calculate score
 
                 allStudents.push({
@@ -748,7 +1003,7 @@ const App = {
                     
                     <div class="text-right">
                         <div class="text-xs font-black text-slate-400 uppercase mb-1">Score</div>
-                        <div class="text-4xl font-black text-transparent bg-clip-text gradient-primary">${student.score}</div>
+                        <div class="text-5xl font-black text-primary">${student.score}</div>
                     </div>
                 </div>
             `;
@@ -917,16 +1172,41 @@ const App = {
         this.dom.quiz.questionContainer.innerHTML = '';
         this.dom.quiz.questionContainer.classList.remove('hidden');
 
-        // Generate Cards with questions
-        let count = DataManager.getSettings().cardCount || 3;
-        if (count > 6) count = 6;
-
-        // Shuffle questions to ensure random selection each time
+        // Shuffle questions first to ensure random selection each time
         const shuffledQuestions = [...qSet.questions].sort(() => Math.random() - 0.5);
 
+        // Generate Cards with questions
+        let count = parseInt(DataManager.getSettings().cardCount) || 3;
+        // Limit to available questions only (no max)
+        const maxCards = shuffledQuestions.length;
+        if (count > maxCards) count = maxCards;
+
+        // Get student's answered questions for this set
+        if (!student.answeredQuestions) student.answeredQuestions = {};
+        const answeredForSet = student.answeredQuestions[this.selectedSetId] || [];
+
+        // Set default allowRepeat to true if undefined (for old question sets)
+        // This means OFF button will show by default
+        if (qSet.allowRepeat === undefined) qSet.allowRepeat = true;
+
+        // Filter out answered questions if repeat is not allowed
+        let availableQuestions = shuffledQuestions;
+        if (qSet.allowRepeat === false && answeredForSet.length > 0) {
+            availableQuestions = shuffledQuestions.filter(q => !answeredForSet.includes(q.text));
+            // If all questions answered, reset the tracking
+            if (availableQuestions.length === 0) {
+                student.answeredQuestions[this.selectedSetId] = [];
+                availableQuestions = shuffledQuestions;
+                DataManager.updateStudent(studentId, { answeredQuestions: student.answeredQuestions });
+            }
+        }
+
+        // Update count based on available questions
+        if (count > availableQuestions.length) count = availableQuestions.length;
+
         for (let i = 0; i < count; i++) {
-            // Use modulo to cycle if asking for more cards than questions exist
-            const randomQ = shuffledQuestions[i % shuffledQuestions.length];
+            // Use available questions (filtered for no-repeat)
+            const randomQ = availableQuestions[i % availableQuestions.length];
 
             const card = document.createElement('div');
             card.className = 'game-card animate-float-in';
@@ -951,10 +1231,14 @@ const App = {
             card.dataset.questionText = randomQ.text;
             card.dataset.questionData = JSON.stringify(randomQ); // Store full question for MCQ support
 
-            card.onclick = () => {
-                if (card.classList.contains('flipped')) return;
+            card.onclick = (e) => {
+                // Prevent if already flipped or disabled
+                if (card.classList.contains('flipped') || card.style.pointerEvents === 'none') return;
 
-                // Disable all cards
+                // Prevent bubbling
+                e.stopPropagation();
+
+                // Disable all cards immediately
                 const allCards = this.dom.quiz.questionContainer.querySelectorAll('.game-card');
                 allCards.forEach(c => {
                     c.style.pointerEvents = 'none';
@@ -1026,13 +1310,35 @@ const App = {
     },
 
     handleQuizCorrect() {
+        if (!this.currentQuestionText) {
+            this.toast('No question selected!');
+            return;
+        }
+
         SoundManager.playSuccess();
         this.toast('Correct! MashaAllah');
-        DataManager.addCorrectAnswerToStudent(this.currentStudentId, this.currentQuestionText);
+        DataManager.addCorrectAnswerToStudent(this.currentStudentId, this.currentQuestionText, this.selectedSetId);
+
+        // Track answered question for no-repeat feature
+        const student = DataManager.getStudent(this.currentStudentId);
+        if (!student.answeredQuestions) student.answeredQuestions = {};
+        if (!student.answeredQuestions[this.selectedSetId]) {
+            student.answeredQuestions[this.selectedSetId] = [];
+        }
+        if (!student.answeredQuestions[this.selectedSetId].includes(this.currentQuestionText)) {
+            student.answeredQuestions[this.selectedSetId].push(this.currentQuestionText);
+            DataManager.updateStudent(this.currentStudentId, { answeredQuestions: student.answeredQuestions });
+        }
+
         setTimeout(() => this.finishTurn(), 1500);
     },
 
     handleQuizWrong() {
+        if (!this.currentQuestionText) {
+            this.toast('No question selected!');
+            return;
+        }
+
         SoundManager.playWrong();
         this.startPunishmentPhase();
     },
@@ -1168,7 +1474,8 @@ const App = {
                 this.currentStudentId,
                 this.pendingPunishment.name,
                 this.pendingPunishment.count,
-                this.currentQuestionText
+                this.currentQuestionText,
+                this.selectedSetId
             );
             this.pendingPunishment = null;
         }
@@ -1846,15 +2153,84 @@ const App = {
         DataManager.getSets().forEach(s => {
             const li = document.createElement('li');
             li.className = 'flex justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100';
+
+            // Ensure allowRepeat has a proper boolean value (default to true for OFF button)
+            if (s.allowRepeat === undefined || s.allowRepeat === null) {
+                s.allowRepeat = true;
+            }
+
+            // Button shows ACTION, not current state
+            // If repeat is ON, show OFF button (to turn it off)
+            // If repeat is OFF, show ON button (to turn it on)
+            const isRepeatOn = (s.allowRepeat === true);
+            const buttonClass = isRepeatOn
+                ? 'px-4 py-2 bg-white text-slate-700 border-2 border-slate-300'  // Currently ON, show OFF
+                : 'px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-2 border-green-600'; // Currently OFF, show ON
+            const buttonText = isRepeatOn ? '🎯 OFF' : '🔁 ON';  // Reversed!
+            const repeatTooltip = isRepeatOn
+                ? 'Click to turn OFF - students must answer all questions first'
+                : 'Click to turn ON - allow repeated questions';
+
             li.innerHTML = `
                 <span class="font-medium">${s.name} <span class="text-slate-400 text-sm">(${s.questions.length})</span></span> 
-                <div class="flex gap-2">
+                <div class="flex gap-2 items-center">
+                    <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                        <button 
+                            class="px-3 py-1.5 rounded-md text-xs font-black transition-all ${isRepeatOn
+                    ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md'
+                    : 'bg-white text-slate-500'
+                }" 
+                            onclick="App.setRepeatState('${s.id}', true)" 
+                            title="Turn ON - allow repeated questions">
+                            🔁 ON
+                        </button>
+                        <button 
+                            class="px-3 py-1.5 rounded-md text-xs font-black transition-all ${!isRepeatOn
+                    ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-md'
+                    : 'bg-white text-slate-500'
+                }" 
+                            onclick="App.setRepeatState('${s.id}', false)" 
+                            title="Turn OFF - no repeats until all answered">
+                            🎯 OFF
+                        </button>
+                    </div>
                     <button class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-sm hover:border-primary" onclick="App.editSet('${s.id}')">Edit</button> 
                     <button class="px-3 py-1 bg-red-100 text-red-600 rounded-lg text-sm hover:bg-red-200" onclick="App.deleteSet('${s.id}')">Del</button>
                 </div>
             `;
             ul.appendChild(li);
         });
+    },
+
+    toggleSetRepeat(id) {
+        const sets = DataManager.getSets();
+        const set = sets.find(s => s.id === id);
+        if (!set) return;
+
+        // If undefined, default to true first (OFF button shows)
+        if (set.allowRepeat === undefined || set.allowRepeat === null) {
+            set.allowRepeat = true;
+        }
+
+        // Toggle the value
+        const newState = !set.allowRepeat;
+        DataManager.saveSetRepeat(id, newState);
+
+        const message = newState
+            ? '🔁 Repeat ON - Questions can repeat'
+            : '🎯 Repeat OFF - No repeats until all answered';
+        this.toast(message);
+        this.renderAdminSetList();
+    },
+
+    setRepeatState(id, state) {
+        DataManager.saveSetRepeat(id, state);
+
+        const message = state
+            ? '🔁 Repeat ON - Questions can repeat'
+            : '🎯 Repeat OFF - No repeats until all answered';
+        this.toast(message);
+        this.renderAdminSetList();
     },
 
     deleteSet(id) {

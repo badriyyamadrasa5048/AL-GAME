@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -225,6 +226,16 @@
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <line x1="23" y1="9" x2="17" y2="15"></line>
                         <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button id="btn-sync-data"
+                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    title="Sync with Cloud">
+                    <svg id="icon-sync" class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                        fill="none">
+                        <path d="M23 4v6h-6"></path>
+                        <path d="M1 20v-6h6"></path>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                     </svg>
                 </button>
                 <button id="btn-global-history"
@@ -782,7 +793,15 @@
                                 Type</label>
                             <div class="flex gap-2 p-1 bg-slate-100 rounded-xl">
                                 <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="question-type" value="text" class="peer hidden" checked>
+                                    <input type="radio" name="question-type" value="spinning" class="peer hidden"
+                                        checked>
+                                    <div
+                                        class="py-3 text-center text-sm font-bold text-slate-500 rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
+                                        🎡 Spinning
+                                    </div>
+                                </label>
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="question-type" value="text" class="peer hidden">
                                     <div
                                         class="py-3 text-center text-sm font-bold text-slate-500 rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
                                         📝 Text

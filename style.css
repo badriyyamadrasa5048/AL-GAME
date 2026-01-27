@@ -492,3 +492,18 @@ select:focus {
 @media (prefers-color-scheme: dark) {
     /* Can be implemented later if needed */
 }
+
+/* MCQ Option Text - Larger for better readability */
+.mcq-option span[class*="option-text"] {
+    font-size: 1.125rem;
+    /* 18px */
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+@media (min-width: 768px) {
+    .mcq-option span[class*="option-text"] {
+        font-size: 1.25rem;
+        /* 20px on larger screens */
+    }
+}
