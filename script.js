@@ -1,844 +1,880 @@
-/**
- * Madrasa Quiz App - Main Logic
- * No frameworks, vanilla JS.
- * Storage: LocalStorage
- */
+(function () {
+    "use strict";
 
-/* =========================================
-   SUPABASE CONFIGURATION
-   ========================================= */
-const SUPABASE_URL = 'https://fybannbgmcswczozqgmd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_eC8JcTMp8tUPh1S4UfNL7A_OSDUvOIS';
-// Initialize Supabase only if the library is loaded
-let supabaseClient = null;
-try {
-    if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        console.log('✅ Supabase Client Initialized');
-    } else {
-        console.warn('⚠️ Supabase library not found. Cloud sync disabled.');
-    }
-} catch (e) {
-    console.error('❌ Supabase initialization failed:', e.message);
-}
+    /**
+     * Madrasa Quiz App - Main Logic
+     * No frameworks, vanilla JS.
+     * Storage: LocalStorage
+     */
 
-/* =========================================
-   SOUND MANAGER (Web Audio API)
-   ========================================= */
-const SoundManager = {
-    ctx: null,
-    enabled: true,
-
-    init() {
-        try {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioContext();
-        } catch (e) {
-            console.error('Web Audio API not supported');
-        }
-    },
-
-    toggle() {
-        this.enabled = !this.enabled;
-        return this.enabled;
-    },
-
-    playTone(freq, type, duration, startTime = 0) {
-        if (!this.enabled || !this.ctx) return;
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.value = freq;
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(this.ctx.currentTime + startTime);
-
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime + startTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
-
-        osc.stop(this.ctx.currentTime + startTime + duration);
-    },
-
-    playFlip() {
-        this.playTone(800, 'sine', 0.1);
-    },
-
-    playButton() {
-        this.playTone(400, 'sine', 0.05);
-    },
-
-    playSuccess() {
-        this.playTone(523.25, 'sine', 0.2, 0);
-        this.playTone(659.25, 'sine', 0.2, 0.1);
-        this.playTone(783.99, 'sine', 0.4, 0.2);
-    },
-
-    playWrong() {
-        this.playTone(200, 'sawtooth', 0.3, 0);
-        this.playTone(150, 'sawtooth', 0.4, 0.2);
-    },
-
-    playPunishment() {
-        this.playTone(100, 'square', 0.5);
-    }
-};
-
-/* =========================================
-   DATA MANAGER (LocalStorage)
-   ========================================= */
-/* =========================================
-   DATA MANAGER (LocalStorage + Supabase Sync)
-   ========================================= */
-const DataManager = {
-    isSyncing: false,
-
-    async init() {
-        console.log('📦 DataManager: Initializing...');
-        // Initialize local storage if empty to prevent errors before sync
-        if (!localStorage.getItem('madrasa_classes')) localStorage.setItem('madrasa_classes', JSON.stringify([]));
-        if (!localStorage.getItem('madrasa_students')) localStorage.setItem('madrasa_students', JSON.stringify([]));
-        if (!localStorage.getItem('madrasa_sets')) localStorage.setItem('madrasa_sets', JSON.stringify([]));
-        if (!localStorage.getItem('madrasa_punishments')) localStorage.setItem('madrasa_punishments', JSON.stringify([]));
-        if (!localStorage.getItem('madrasa_settings')) localStorage.setItem('madrasa_settings', JSON.stringify({ cardCount: 3 }));
-
-        console.log('📦 DataManager: Local Storage Ready');
-        // Initial sync from cloud (blocking for consistency on first load)
-        await this.syncWithCloud();
-    },
-
-    uuid() {
-        return Date.now().toString(36) + Math.random().toString(36).substr(2);
-    },
-
-    // UI Feedback for Sync Status
-    showSyncing() {
-        this.isSyncing = true;
-        const icon = document.getElementById('icon-sync');
-        if (icon) icon.classList.add('animate-spin');
-    },
-
-    hideSyncing() {
-        this.isSyncing = false;
-        const icon = document.getElementById('icon-sync');
-        if (icon) icon.classList.remove('animate-spin');
-    },
-
-    async syncWithCloud() {
-        if (!supabaseClient) {
-            console.warn('📡 Supabase Client not available. Skipping sync.');
-            return;
-        }
-
-        this.showSyncing();
-        console.log('📡 Supabase Connection: Active. Fetching data...');
-
-        try {
-            // Fetch all tables
-            const [classes, students, sets, punishments, settings] = await Promise.all([
-                supabaseClient.from('classes').select('*'),
-                supabaseClient.from('students').select('*'),
-                supabaseClient.from('question_sets').select('*'),
-                supabaseClient.from('punishments').select('*'),
-                supabaseClient.from('settings').select('*').eq('id', 'global').single()
-            ]);
-
-            console.log('📡 Supabase Data Received:', {
-                classes: classes.data?.length,
-                students: students.data?.length,
-                sets: sets.data?.length,
-                punishments: punishments.data?.length,
-                settings: !!settings.data
-            });
-
-            // If we have cloud data, update local storage
-            if (classes.data) localStorage.setItem('madrasa_classes', JSON.stringify(classes.data));
-            if (students.data) localStorage.setItem('madrasa_students', JSON.stringify(students.data));
-            if (sets.data) localStorage.setItem('madrasa_sets', JSON.stringify(sets.data));
-            if (punishments.data) localStorage.setItem('madrasa_punishments', JSON.stringify(punishments.data));
-            if (settings.data) localStorage.setItem('madrasa_settings', JSON.stringify(settings.data));
-
-            console.log('✅ Sync complete: Local Storage Updated from Cloud');
-        } catch (e) {
-            console.error('❌ Cloud synchronization failed:', e.message);
-        } finally {
-            this.hideSyncing();
-            // Refresh UI if App is initialized
-            if (window.App && typeof App.renderHome === 'function') App.renderHome();
-        }
-    },
-
-    // Background push helper to avoid blocking UI
-    async push(table, id, data) {
-        if (!supabaseClient) return;
-        try {
-            const { error } = await supabaseClient.from(table).upsert({ id, ...data });
-            if (error) throw error;
-        } catch (e) {
-            console.error(`Failed to push to ${table}`, e);
-        }
-    },
-
-    // Background delete helper
-    async remove(table, id) {
-        if (!supabaseClient) return;
-        try {
-            await supabaseClient.from(table).delete().eq('id', id);
-        } catch (e) {
-            console.error(`Failed to delete from ${table}`, e);
-        }
-    },
-
-    /* --- CLASSES --- */
-    getClasses() { return JSON.parse(localStorage.getItem('madrasa_classes')); },
-    addClass(name) {
-        const id = this.uuid();
-        const list = this.getClasses();
-        const newClass = { id, name };
-        list.push(newClass);
-        localStorage.setItem('madrasa_classes', JSON.stringify(list));
-        this.push('classes', id, { name });
-    },
-    deleteClass(id) {
-        const list = this.getClasses().filter(c => c.id !== id);
-        localStorage.setItem('madrasa_classes', JSON.stringify(list));
-        this.remove('classes', id);
-
-        // Background cleanup students
-        const students = this.getStudentsRaw();
-        const filteredStudents = students.filter(s => s.classId !== id);
-        localStorage.setItem('madrasa_students', JSON.stringify(filteredStudents));
-        // Supabase CASCADE should handle the database side if defined, but we'll be safe
-    },
-    updateClass(id, newName) {
-        const list = this.getClasses();
-        const idx = list.findIndex(c => c.id === id);
-        if (idx > -1) {
-            list[idx].name = newName;
-            localStorage.setItem('madrasa_classes', JSON.stringify(list));
-            this.push('classes', id, { name: newName });
-        }
-    },
-
-    /* --- STUDENTS --- */
-    getStudentsRaw() { return JSON.parse(localStorage.getItem('madrasa_students')); },
-    getStudents(classId) { return this.getStudentsRaw().filter(s => s.classId === classId); },
-    getStudent(id) { return this.getStudentsRaw().find(s => s.id === id); },
-    addStudent(classId, name, photo) {
-        const id = this.uuid();
-        const list = this.getStudentsRaw();
-        const student = {
-            id,
-            classId,
-            name,
-            photo,
-            totalPunishments: 0,
-            totalCorrect: 0,
-            history: [],
-            answeredQuestions: {}
-        };
-        list.push(student);
-        localStorage.setItem('madrasa_students', JSON.stringify(list));
-        this.push('students', id, student);
-    },
-    deleteStudent(id) {
-        const list = this.getStudentsRaw().filter(s => s.id !== id);
-        localStorage.setItem('madrasa_students', JSON.stringify(list));
-        this.remove('students', id);
-    },
-    updateStudent(id, updates) {
-        const list = this.getStudentsRaw();
-        const idx = list.findIndex(s => s.id === id);
-        if (idx > -1) {
-            list[idx] = { ...list[idx], ...updates };
-            localStorage.setItem('madrasa_students', JSON.stringify(list));
-            this.push('students', id, list[idx]);
-        }
-    },
-    addPunishmentToStudent(studentId, punishmentName, count, questionText, questionSetId = null) {
-        const list = this.getStudentsRaw();
-        const idx = list.findIndex(s => s.id === studentId);
-        if (idx > -1) {
-            list[idx].totalPunishments += 1;
-            const now = new Date();
-            list[idx].history.unshift({
-                id: this.uuid(),
-                date: now.toISOString(),
-                timestamp: now.getTime(),
-                type: 'punishment',
-                status: 'pending',
-                name: punishmentName,
-                count: count,
-                question: questionText || 'Unknown Question',
-                questionSetId: questionSetId
-            });
-            localStorage.setItem('madrasa_students', JSON.stringify(list));
-            this.push('students', studentId, list[idx]);
-        }
-    },
-    addCorrectAnswerToStudent(studentId, questionText, questionSetId = null) {
-        const list = this.getStudentsRaw();
-        const idx = list.findIndex(s => s.id === studentId);
-        if (idx > -1) {
-            if (!list[idx].totalCorrect) list[idx].totalCorrect = 0;
-            list[idx].totalCorrect += 1;
-            const now = new Date();
-            list[idx].history.unshift({
-                id: this.uuid(),
-                date: now.toISOString(),
-                timestamp: now.getTime(),
-                type: 'correct',
-                status: 'completed',
-                name: 'Correct Answer',
-                count: 0,
-                question: questionText || 'Unknown Question',
-                questionSetId: questionSetId
-            });
-            localStorage.setItem('madrasa_students', JSON.stringify(list));
-            this.push('students', studentId, list[idx]);
-        }
-    },
-    markPunishmentComplete(studentId, historyId) {
-        const list = this.getStudentsRaw();
-        const sIdx = list.findIndex(s => s.id === studentId);
-        if (sIdx > -1) {
-            const hIdx = list[sIdx].history.findIndex(h => h.id === historyId);
-            if (hIdx > -1) {
-                list[sIdx].history[hIdx].status = 'completed';
-                list[sIdx].history[hIdx].completedDate = new Date().toISOString();
-                localStorage.setItem('madrasa_students', JSON.stringify(list));
-                this.push('students', studentId, list[sIdx]);
-            }
-        }
-    },
-
-    /* --- QUESTION SETS --- */
-    getSets() { return JSON.parse(localStorage.getItem('madrasa_sets')); },
-    addSet(name) {
-        const id = this.uuid();
-        const list = this.getSets();
-        const set = { id, name, questions: [], allowRepeat: true };
-        list.push(set);
-        localStorage.setItem('madrasa_sets', JSON.stringify(list));
-        this.push('question_sets', id, set);
-    },
-    deleteSet(id) {
-        const list = this.getSets().filter(s => s.id !== id);
-        localStorage.setItem('madrasa_sets', JSON.stringify(list));
-        this.remove('question_sets', id);
-    },
-    updateSet(id, questions) {
-        const list = this.getSets();
-        const idx = list.findIndex(s => s.id === id);
-        if (idx > -1) {
-            list[idx].questions = questions;
-            localStorage.setItem('madrasa_sets', JSON.stringify(list));
-            this.push('question_sets', id, list[idx]);
-        }
-    },
-    saveSetRepeat(id, allowRepeat) {
-        const list = this.getSets();
-        const idx = list.findIndex(s => s.id === id);
-        if (idx > -1) {
-            list[idx].allowRepeat = allowRepeat;
-            localStorage.setItem('madrasa_sets', JSON.stringify(list));
-            this.push('question_sets', id, list[idx]);
-        }
-    },
-
-    /* --- PUNISHMENTS --- */
-    getPunishments() { return JSON.parse(localStorage.getItem('madrasa_punishments')); },
-    addPunishment(name, min, max) {
-        const id = this.uuid();
-        const list = this.getPunishments();
-        const p = { id, name, min: parseInt(min), max: parseInt(max) };
-        list.push(p);
-        localStorage.setItem('madrasa_punishments', JSON.stringify(list));
-        this.push('punishments', id, p);
-    },
-    deletePunishment(id) {
-        const list = this.getPunishments().filter(p => p.id !== id);
-        localStorage.setItem('madrasa_punishments', JSON.stringify(list));
-        this.remove('punishments', id);
-    },
-
-    /* --- SETTINGS --- */
-    getSettings() { return JSON.parse(localStorage.getItem('madrasa_settings')); },
-    saveSettings(settings) {
-        localStorage.setItem('madrasa_settings', JSON.stringify(settings));
-        this.push('settings', 'global', settings);
-    },
-
-    resetAll() {
-        localStorage.clear();
+    /* =========================================
+       SUPABASE CONFIGURATION
+       ========================================= */
+    const SUPABASE_URL = 'https://fybannbgmcswczozqgmd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_eC8JcTMp8tUPh1S4UfNL7A_OSDUvOIS';
+    // Initialize Supabase only if the library is loaded
+    let supabaseClient = null;
+    try {
         if (window.supabase) {
-            // Optional: reset cloud as well? Usually no, but we could add a clear cloud button
-        }
-        location.reload();
-    }
-};
-
-/* =========================================
-   APP CONTROLLER
-   ========================================= */
-const App = {
-    currentClassId: null,
-    currentStudentId: null,
-    selectedSetId: null,
-    historyStudentId: null,
-    currentQuestionText: null,
-    deferredInstallPrompt: null, // Store install prompt
-
-    async init() {
-        console.log('🚀 App: Starting Initialization...');
-        this.cacheDOM(); // Cache DOM first
-        this.bindEvents(); // Bind events immediately so buttons work even while syncing
-        this.setupPWAInstall(); // Setup PWA install
-
-        console.log('🔊 App: Initializing Sound...');
-        SoundManager.init();
-
-        console.log('🖼️ App: Rendering initial UI...');
-        this.loadSettings();
-        this.renderHome();
-
-        console.log('☁️ App: Starting Cloud Sync...');
-        try {
-            await DataManager.init();
-            console.log('☁️ App: Sync Finished, Refreshing UI...');
-            this.loadSettings();
-            this.initQuestionTypeLabels();
-            this.renderHome();
-        } catch (e) {
-            console.error('❌ App: Initial sync failed:', e);
-        }
-
-        if (DataManager.getPunishments().length === 0) {
-            DataManager.addPunishment('SubhanAllah', 33, 33);
-            DataManager.addPunishment('Sit-ups', 5, 20);
-        }
-    },
-
-    initQuestionTypeLabels() {
-        // Set initial ON/OFF labels for question type toggles
-        const textLabel = document.querySelector('input[name="question-type"][value="text"]')?.parentElement?.querySelector('.text-type-badge');
-        const mcqLabel = document.querySelector('input[name="question-type"][value="mcq"]')?.parentElement?.querySelector('.text-type-badge');
-
-        // Text is default ON, MCQ is OFF
-        if (textLabel) textLabel.textContent = '📝 Text';
-        if (mcqLabel) mcqLabel.textContent = '🎯 MCQ';
-    },
-
-    loadSettings() {
-        // Load card count setting to input
-        const settings = DataManager.getSettings();
-        const cardCountInput = document.getElementById('setting-card-count');
-        if (cardCountInput) {
-            cardCountInput.value = settings.cardCount || 3;
-        }
-    },
-
-    setupPWAInstall() {
-        // Listen for beforeinstallprompt event
-        window.addEventListener('beforeinstallprompt', (e) => {
-            // Prevent default browser install prompt
-            e.preventDefault();
-            // Store the event for later use
-            this.deferredInstallPrompt = e;
-            // Show install button
-            const installBtn = document.getElementById('btn-install-app');
-            if (installBtn) {
-                installBtn.classList.remove('hidden');
-            }
-        });
-
-        // Hide install button if app is already installed
-        window.addEventListener('appinstalled', () => {
-            const installBtn = document.getElementById('btn-install-app');
-            if (installBtn) {
-                installBtn.classList.add('hidden');
-            }
-            this.deferredInstallPrompt = null;
-            this.toast('App installed successfully! 🎉');
-        });
-
-        // Check if running as installed PWA
-        if (window.matchMedia('(display-mode: standalone)').matches) {
-            const installBtn = document.getElementById('btn-install-app');
-            if (installBtn) {
-                installBtn.classList.add('hidden');
-            }
-        }
-    },
-
-    async installApp() {
-        if (!this.deferredInstallPrompt) {
-            this.toast('App is already installed or cannot be installed');
-            return;
-        }
-
-        // Show the install prompt
-        this.deferredInstallPrompt.prompt();
-
-        // Wait for the user's response
-        const { outcome } = await this.deferredInstallPrompt.userChoice;
-
-        if (outcome === 'accepted') {
-            console.log('User accepted the install prompt');
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            console.log('✅ Supabase Client Initialized');
         } else {
-            console.log('User dismissed the install prompt');
+            console.warn('⚠️ Supabase library not found. Cloud sync disabled.');
         }
+    } catch (e) {
+        console.error('❌ Supabase initialization failed:', e.message);
+    }
 
-        // Clear the deferred prompt
-        this.deferredInstallPrompt = null;
+    /* =========================================
+       SOUND MANAGER (Web Audio API)
+       ========================================= */
+    const SoundManager = {
+        ctx: null,
+        enabled: true,
 
-        // Hide install button
-        const installBtn = document.getElementById('btn-install-app');
-        if (installBtn) {
-            installBtn.classList.add('hidden');
+        init() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+            } catch (e) {
+                console.error('Web Audio API not supported');
+            }
+        },
+
+        toggle() {
+            this.enabled = !this.enabled;
+            return this.enabled;
+        },
+
+        playTone(freq, type, duration, startTime = 0) {
+            if (!this.enabled || !this.ctx) return;
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.value = freq;
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(this.ctx.currentTime + startTime);
+
+            gain.gain.setValueAtTime(0.1, this.ctx.currentTime + startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
+
+            osc.stop(this.ctx.currentTime + startTime + duration);
+        },
+
+        playFlip() {
+            this.playTone(800, 'sine', 0.1);
+        },
+
+        playButton() {
+            this.playTone(400, 'sine', 0.05);
+        },
+
+        playSuccess() {
+            this.playTone(523.25, 'sine', 0.2, 0);
+            this.playTone(659.25, 'sine', 0.2, 0.1);
+            this.playTone(783.99, 'sine', 0.4, 0.2);
+        },
+
+        playWrong() {
+            this.playTone(200, 'sawtooth', 0.3, 0);
+            this.playTone(150, 'sawtooth', 0.4, 0.2);
+        },
+
+        playPunishment() {
+            this.playTone(100, 'square', 0.5);
         }
-    },
+    };
 
-    // ... (cacheDOM and bindEvents remain same, skipping to keep chunk small. wait, replace_file_content needs contiguous block. I must be careful.) 
-    // The previous prompt had `cacheDOM`, `bindEvents` etc.  
-    // I will target specific blocks instead of the whole file. 
+    /* =========================================
+       DATA MANAGER (LocalStorage)
+       ========================================= */
+    /* =========================================
+       DATA MANAGER (LocalStorage + Supabase Sync)
+       ========================================= */
+    const DataManager = {
+        isSyncing: false,
 
-    cacheDOM() {
-        this.dom = {
-            views: {
-                home: document.getElementById('view-home'),
-                classDetail: document.getElementById('view-class-detail'),
-                quiz: document.getElementById('view-quiz'),
-                admin: document.getElementById('view-admin'),
-                profile: document.getElementById('view-student-profile'),
-                dashboard: document.getElementById('view-dashboard'),
-                setEditor: document.getElementById('view-set-editor')
-            },
-            homeClassGrid: document.getElementById('class-list-grid'),
-            studentListGrid: document.getElementById('student-list-grid'),
-            quiz: {
-                photo: document.getElementById('quiz-student-photo'),
-                name: document.getElementById('quiz-student-name'),
-                stats: document.getElementById('quiz-student-stats'),
-                phase1: document.getElementById('question-phase'),
-                phase2: document.getElementById('punishment-phase'),
-                questionContainer: document.getElementById('question-cards-container'),
-                questionDisplay: document.getElementById('active-question-display'),
-                mcqContainer: document.getElementById('mcq-answer-container'),
-                questionText: document.getElementById('question-text'),
-                punishmentContainer: document.getElementById('punishment-cards-container'),
-                punishmentAction: document.getElementById('punishment-action-area'),
-                punishmentName: document.getElementById('punishment-name-display'),
-                punishmentCount: document.getElementById('punishment-count-display'),
-                btnWrong: document.getElementById('btn-answer-wrong'),
-                btnCorrect: document.getElementById('btn-answer-correct'),
-                btnConfirm: document.getElementById('btn-confirm-punishment')
-            },
-            admin: {
-                classList: document.getElementById('admin-class-list'),
-                studentList: document.getElementById('admin-student-list'),
-                setList: document.getElementById('admin-set-list'),
-                punishmentList: document.getElementById('admin-punishment-list'),
-                classSelect: document.getElementById('admin-select-class'),
-                questionList: document.getElementById('admin-question-list'),
-                historyList: document.getElementById('admin-history-list')
+        async init() {
+            console.log('📦 DataManager: Initializing...');
+            // Initialize local storage if empty to prevent errors before sync
+            if (!localStorage.getItem('madrasa_classes')) localStorage.setItem('madrasa_classes', JSON.stringify([]));
+            if (!localStorage.getItem('madrasa_students')) localStorage.setItem('madrasa_students', JSON.stringify([]));
+            if (!localStorage.getItem('madrasa_sets')) localStorage.setItem('madrasa_sets', JSON.stringify([]));
+            if (!localStorage.getItem('madrasa_punishments')) localStorage.setItem('madrasa_punishments', JSON.stringify([]));
+            if (!localStorage.getItem('madrasa_settings')) localStorage.setItem('madrasa_settings', JSON.stringify({ cardCount: 3 }));
+
+            console.log('📦 DataManager: Local Storage Ready');
+            // Initial sync from cloud (blocking for consistency on first load)
+            await this.syncWithCloud();
+        },
+
+        uuid() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        },
+
+        // UI Feedback for Sync Status
+        showSyncing() {
+            this.isSyncing = true;
+            const icon = document.getElementById('icon-sync');
+            if (icon) icon.classList.add('animate-spin');
+        },
+
+        hideSyncing() {
+            this.isSyncing = false;
+            const icon = document.getElementById('icon-sync');
+            if (icon) icon.classList.remove('animate-spin');
+        },
+
+        async syncWithCloud() {
+            if (!supabaseClient) {
+                console.warn('📡 Supabase Client not available. Skipping sync.');
+                return;
             }
-        };
-        console.log('🏗️ App: DOM Caching Successful');
-    },
 
-    bindEvents() {
-        console.log('🔗 App: Binding Button Events...');
+            this.showSyncing();
+            console.log('📡 Supabase Connection: Active. Fetching data...');
 
-        const bind = (id, fn) => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.onclick = fn;
-            } else {
-                console.warn(`⚠️ App: Element #${id} not found for binding`);
-            }
-        };
+            try {
+                // Fetch all tables
+                const [classes, students, sets, punishments, settings] = await Promise.all([
+                    supabaseClient.from('classes').select('*'),
+                    supabaseClient.from('students').select('*'),
+                    supabaseClient.from('question_sets').select('*'),
+                    supabaseClient.from('punishments').select('*'),
+                    supabaseClient.from('settings').select('*').eq('id', 'global').single()
+                ]);
 
-        bind('btn-home', () => { console.log('🖱️ Button Click: Home'); SoundManager.playButton(); this.renderHome(); });
-        bind('btn-admin', () => { console.log('🖱️ Button Click: Admin'); SoundManager.playButton(); this.renderAdmin(); });
-        bind('btn-global-history', () => { console.log('🖱️ Button Click: History'); SoundManager.playButton(); this.showGlobalHistory(); });
-        bind('btn-dashboard', () => { console.log('🖱️ Button Click: Dashboard'); SoundManager.playButton(); this.renderDashboard(); });
-
-        bind('btn-sound-toggle', () => {
-            console.log('🖱️ Button Click: Sound Toggle');
-            const on = SoundManager.toggle();
-            document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
-            document.getElementById('icon-sound-off').classList.toggle('hidden', on);
-            if (on && SoundManager.ctx.state === 'suspended') SoundManager.ctx.resume();
-        });
-
-        bind('btn-install-app', () => {
-            console.log('🖱️ Button Click: Install App');
-            SoundManager.playButton();
-            this.installApp();
-        });
-
-        bind('btn-sync-data', () => {
-            console.log('🖱️ Button Click: Manual Sync');
-            SoundManager.playButton();
-            this.toast('Syncing with cloud...');
-            DataManager.syncWithCloud();
-        });
-
-        // Admin Tabs
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.onclick = () => {
-                SoundManager.playButton();
-                document.querySelectorAll('.tab-btn').forEach(b => {
-                    b.classList.remove('active', 'gradient-primary', 'text-white', 'shadow-md');
-                    b.classList.add('text-slate-600', 'bg-white');
+                console.log('📡 Supabase Data Received:', {
+                    classes: classes.data?.length,
+                    students: students.data?.length,
+                    sets: sets.data?.length,
+                    punishments: punishments.data?.length,
+                    settings: !!settings.data
                 });
-                document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
 
-                btn.classList.add('active', 'gradient-primary', 'text-white', 'shadow-md');
-                btn.classList.remove('text-slate-600', 'bg-white');
-                document.getElementById(btn.dataset.tab).classList.remove('hidden');
+                // If we have cloud data, update local storage
+                if (classes.data) localStorage.setItem('madrasa_classes', JSON.stringify(classes.data));
+                if (students.data) localStorage.setItem('madrasa_students', JSON.stringify(students.data));
+                if (sets.data) localStorage.setItem('madrasa_sets', JSON.stringify(sets.data));
+                if (punishments.data) localStorage.setItem('madrasa_punishments', JSON.stringify(punishments.data));
+                if (settings.data) localStorage.setItem('madrasa_settings', JSON.stringify(settings.data));
+
+                console.log('✅ Sync complete: Local Storage Updated from Cloud');
+            } catch (e) {
+                console.error('❌ Cloud synchronization failed:', e.message);
+            } finally {
+                this.hideSyncing();
+                // ONLY Refresh UI if we are on the Home screen to avoid disrupting gameplay
+                if (window.App && typeof App.renderHome === 'function' &&
+                    (!App.currentView || App.currentView === 'home')) {
+                    App.renderHome();
+                }
+            }
+        },
+
+        // Background push helper to avoid blocking UI
+        async push(table, id, data) {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient.from(table).upsert({ id, ...data });
+                if (error) throw error;
+            } catch (e) {
+                console.error(`Failed to push to ${table}`, e);
+            }
+        },
+
+        // Background delete helper
+        async remove(table, id) {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from(table).delete().eq('id', id);
+            } catch (e) {
+                console.error(`Failed to delete from ${table}`, e);
+            }
+        },
+
+        /* --- CLASSES --- */
+        getClasses() {
+            try {
+                const val = localStorage.getItem('madrasa_classes');
+                return val ? JSON.parse(val) : [];
+            } catch (e) { return []; }
+        },
+        addClass(name) {
+            const id = this.uuid();
+            const list = this.getClasses();
+            const newClass = { id, name };
+            list.push(newClass);
+            localStorage.setItem('madrasa_classes', JSON.stringify(list));
+            this.push('classes', id, { name });
+        },
+        deleteClass(id) {
+            const list = this.getClasses().filter(c => c.id !== id);
+            localStorage.setItem('madrasa_classes', JSON.stringify(list));
+            this.remove('classes', id);
+
+            // Background cleanup students
+            const students = this.getStudentsRaw();
+            const filteredStudents = students.filter(s => s.classId !== id);
+            localStorage.setItem('madrasa_students', JSON.stringify(filteredStudents));
+            // Supabase CASCADE should handle the database side if defined, but we'll be safe
+        },
+        updateClass(id, newName) {
+            const list = this.getClasses();
+            const idx = list.findIndex(c => c.id === id);
+            if (idx > -1) {
+                list[idx].name = newName;
+                localStorage.setItem('madrasa_classes', JSON.stringify(list));
+                this.push('classes', id, { name: newName });
+            }
+        },
+
+        /* --- STUDENTS --- */
+        getStudentsRaw() {
+            try {
+                const val = localStorage.getItem('madrasa_students');
+                return val ? JSON.parse(val) : [];
+            } catch (e) { return []; }
+        },
+        getStudents(classId) { return this.getStudentsRaw().filter(s => s.classId === classId); },
+        getStudent(id) {
+            const student = this.getStudentsRaw().find(s => s.id === id);
+            if (!student) console.warn('⚠️ DataManager: Student not found for ID', id);
+            return student;
+        },
+        addStudent(classId, name, photo) {
+            const id = this.uuid();
+            const list = this.getStudentsRaw();
+            const student = {
+                id,
+                classId,
+                name,
+                photo,
+                totalPunishments: 0,
+                totalCorrect: 0,
+                history: [],
+                answeredQuestions: {}
             };
-        });
+            list.push(student);
+            localStorage.setItem('madrasa_students', JSON.stringify(list));
+            this.push('students', id, student);
+        },
+        deleteStudent(id) {
+            const list = this.getStudentsRaw().filter(s => s.id !== id);
+            localStorage.setItem('madrasa_students', JSON.stringify(list));
+            this.remove('students', id);
+        },
+        updateStudent(id, updates) {
+            const list = this.getStudentsRaw();
+            const idx = list.findIndex(s => s.id === id);
+            if (idx > -1) {
+                list[idx] = { ...list[idx], ...updates };
+                localStorage.setItem('madrasa_students', JSON.stringify(list));
+                this.push('students', id, list[idx]);
+            }
+        },
+        addPunishmentToStudent(studentId, punishmentName, count, questionText, questionSetId = null) {
+            const list = this.getStudentsRaw();
+            const idx = list.findIndex(s => s.id === studentId);
+            if (idx > -1) {
+                list[idx].totalPunishments += 1;
+                const now = new Date();
+                list[idx].history.unshift({
+                    id: this.uuid(),
+                    date: now.toISOString(),
+                    timestamp: now.getTime(),
+                    type: 'punishment',
+                    status: 'pending',
+                    name: punishmentName,
+                    count: count,
+                    question: questionText || 'Unknown Question',
+                    questionSetId: questionSetId
+                });
+                localStorage.setItem('madrasa_students', JSON.stringify(list));
+                this.push('students', studentId, list[idx]);
+            }
+        },
+        addCorrectAnswerToStudent(studentId, questionText, questionSetId = null) {
+            const list = this.getStudentsRaw();
+            const idx = list.findIndex(s => s.id === studentId);
+            if (idx > -1) {
+                if (!list[idx].totalCorrect) list[idx].totalCorrect = 0;
+                list[idx].totalCorrect += 1;
+                const now = new Date();
+                list[idx].history.unshift({
+                    id: this.uuid(),
+                    date: now.toISOString(),
+                    timestamp: now.getTime(),
+                    type: 'correct',
+                    status: 'completed',
+                    name: 'Correct Answer',
+                    count: 0,
+                    question: questionText || 'Unknown Question',
+                    questionSetId: questionSetId
+                });
+                localStorage.setItem('madrasa_students', JSON.stringify(list));
+                this.push('students', studentId, list[idx]);
+            }
+        },
+        markPunishmentComplete(studentId, historyId) {
+            const list = this.getStudentsRaw();
+            const sIdx = list.findIndex(s => s.id === studentId);
+            if (sIdx > -1) {
+                const hIdx = list[sIdx].history.findIndex(h => h.id === historyId);
+                if (hIdx > -1) {
+                    list[sIdx].history[hIdx].status = 'completed';
+                    list[sIdx].history[hIdx].completedDate = new Date().toISOString();
+                    localStorage.setItem('madrasa_students', JSON.stringify(list));
+                    this.push('students', studentId, list[sIdx]);
+                }
+            }
+        },
 
-        document.getElementById('btn-add-class').onclick = () => this.handleAdminAddClass();
-        document.getElementById('btn-add-student').onclick = () => this.handleAdminAddStudent();
-        document.getElementById('input-student-photo').onchange = (e) => {
-            if (e.target.files[0]) document.getElementById('file-name-display').textContent = e.target.files[0].name;
-        };
-        document.getElementById('admin-select-class').onchange = () => this.renderAdminStudentList();
+        /* --- QUESTION SETS --- */
+        getSets() {
+            try {
+                const val = localStorage.getItem('madrasa_sets');
+                return val ? JSON.parse(val) : [];
+            } catch (e) { return []; }
+        },
+        addSet(name) {
+            const id = this.uuid();
+            const list = this.getSets();
+            const set = { id, name, questions: [], allowRepeat: true };
+            list.push(set);
+            localStorage.setItem('madrasa_sets', JSON.stringify(list));
+            this.push('question_sets', id, set);
+        },
+        deleteSet(id) {
+            const list = this.getSets().filter(s => s.id !== id);
+            localStorage.setItem('madrasa_sets', JSON.stringify(list));
+            this.remove('question_sets', id);
+        },
+        updateSet(id, questions) {
+            const list = this.getSets();
+            const idx = list.findIndex(s => s.id === id);
+            if (idx > -1) {
+                list[idx].questions = questions;
+                localStorage.setItem('madrasa_sets', JSON.stringify(list));
+                this.push('question_sets', id, list[idx]);
+            }
+        },
+        saveSetRepeat(id, allowRepeat) {
+            const list = this.getSets();
+            const idx = list.findIndex(s => s.id === id);
+            if (idx > -1) {
+                list[idx].allowRepeat = allowRepeat;
+                localStorage.setItem('madrasa_sets', JSON.stringify(list));
+                this.push('question_sets', id, list[idx]);
+            }
+        },
 
-        document.getElementById('btn-add-set').onclick = () => this.handleAdminAddSet();
-        document.getElementById('btn-add-set').onclick = () => this.handleAdminAddSet();
-        document.getElementById('btn-add-question').onclick = () => this.handleAdminAddQuestion();
-        document.getElementById('btn-cancel-edit-question').onclick = () => this.cancelEditQuestion();
+        /* --- PUNISHMENTS --- */
+        getPunishments() {
+            try {
+                const val = localStorage.getItem('madrasa_punishments');
+                return val ? JSON.parse(val) : [];
+            } catch (e) { return []; }
+        },
+        addPunishment(name, min, max) {
+            const id = this.uuid();
+            const list = this.getPunishments();
+            const p = { id, name, min: parseInt(min), max: parseInt(max) };
+            list.push(p);
+            localStorage.setItem('madrasa_punishments', JSON.stringify(list));
+            this.push('punishments', id, p);
+        },
+        deletePunishment(id) {
+            const list = this.getPunishments().filter(p => p.id !== id);
+            localStorage.setItem('madrasa_punishments', JSON.stringify(list));
+            this.remove('punishments', id);
+        },
 
-        document.getElementById('btn-add-punishment').onclick = () => this.handleAdminAddPunishment();
+        /* --- SETTINGS --- */
+        getSettings() {
+            try {
+                const val = localStorage.getItem('madrasa_settings');
+                return val ? JSON.parse(val) : { cardCount: 3 };
+            } catch (e) { return { cardCount: 3 }; }
+        },
+        saveSettings(settings) {
+            localStorage.setItem('madrasa_settings', JSON.stringify(settings));
+            this.push('settings', 'global', settings);
+        },
 
-        // Question type toggle
-        document.querySelectorAll('input[name="question-type"]').forEach(radio => {
-            radio.onchange = (e) => {
-                const mcqContainer = document.getElementById('mcq-options-container');
-                const textRadio = document.querySelector('input[name="question-type"][value="text"]');
-                const mcqRadio = document.querySelector('input[name="question-type"][value="mcq"]');
+        resetAll() {
+            localStorage.clear();
+            if (window.supabase) {
+                // Optional: reset cloud as well? Usually no, but we could add a clear cloud button
+            }
+            location.reload();
+        }
+    };
 
-                // Get the label divs
-                const textLabel = textRadio?.parentElement?.querySelector('.text-type-badge');
-                const mcqLabel = mcqRadio?.parentElement?.querySelector('.text-type-badge');
+    /* =========================================
+       APP CONTROLLER
+       ========================================= */
+    const App = {
+        currentClassId: null,
+        currentStudentId: null,
+        selectedSetId: null,
+        historyStudentId: null,
+        currentQuestionText: null,
+        deferredInstallPrompt: null, // Store install prompt
 
-                if (e.target.value === 'mcq') {
-                    mcqContainer.classList.remove('hidden');
+        async init() {
+            console.log('🚀 App: Starting Initialization...');
+            this.cacheDOM(); // Cache DOM first
+            this.bindEvents(); // Bind events immediately so buttons work even while syncing
+            this.setupPWAInstall(); // Setup PWA install
 
-                    // Update visual states
-                    if (mcqLabel) {
-                        mcqLabel.textContent = '🎯 MCQ';
-                        mcqLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
-                        mcqLabel.classList.remove('text-slate-500');
-                    }
-                    if (textLabel) {
-                        textLabel.textContent = '📝 Text';
-                        textLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
-                        textLabel.classList.add('text-slate-500');
-                    }
-                } else {
-                    mcqContainer.classList.add('hidden');
+            console.log('🔊 App: Initializing Sound...');
+            SoundManager.init();
 
-                    // Update visual states
-                    if (textLabel) {
-                        textLabel.textContent = '📝 Text';
-                        textLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
-                        textLabel.classList.remove('text-slate-500');
-                    }
-                    if (mcqLabel) {
-                        mcqLabel.textContent = '🎯 MCQ';
-                        mcqLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
-                        mcqLabel.classList.add('text-slate-500');
-                    }
+            console.log('🖼️ App: Rendering initial UI...');
+            this.loadSettings();
+            this.renderHome();
+
+            console.log('☁️ App: Starting Cloud Sync...');
+            try {
+                await DataManager.init();
+                console.log('☁️ App: Sync Finished, Refreshing UI...');
+                this.loadSettings();
+                this.initQuestionTypeLabels();
+                this.renderHome();
+            } catch (e) {
+                console.error('❌ App: Initial sync failed:', e);
+            }
+
+            if (DataManager.getPunishments().length === 0) {
+                DataManager.addPunishment('SubhanAllah', 33, 33);
+                DataManager.addPunishment('Sit-ups', 5, 20);
+            }
+        },
+
+        initQuestionTypeLabels() {
+            // Set initial ON/OFF labels for question type toggles
+            const textLabel = document.querySelector('input[name="question-type"][value="text"]')?.parentElement?.querySelector('.text-type-badge');
+            const mcqLabel = document.querySelector('input[name="question-type"][value="mcq"]')?.parentElement?.querySelector('.text-type-badge');
+
+            // Text is default ON, MCQ is OFF
+            if (textLabel) textLabel.textContent = '📝 Text';
+            if (mcqLabel) mcqLabel.textContent = '🎯 MCQ';
+        },
+
+        loadSettings() {
+            // Load card count setting to input
+            const settings = DataManager.getSettings();
+            const cardCountInput = document.getElementById('setting-card-count');
+            if (cardCountInput) {
+                cardCountInput.value = settings.cardCount || 3;
+            }
+        },
+
+        setupPWAInstall() {
+            // Listen for beforeinstallprompt event
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // Prevent default browser install prompt
+                e.preventDefault();
+                // Store the event for later use
+                this.deferredInstallPrompt = e;
+                // Show install button
+                const installBtn = document.getElementById('btn-install-app');
+                if (installBtn) {
+                    installBtn.classList.remove('hidden');
+                }
+            });
+
+            // Hide install button if app is already installed
+            window.addEventListener('appinstalled', () => {
+                const installBtn = document.getElementById('btn-install-app');
+                if (installBtn) {
+                    installBtn.classList.add('hidden');
+                }
+                this.deferredInstallPrompt = null;
+                this.toast('App installed successfully! 🎉');
+            });
+
+            // Check if running as installed PWA
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                const installBtn = document.getElementById('btn-install-app');
+                if (installBtn) {
+                    installBtn.classList.add('hidden');
+                }
+            }
+        },
+
+        async installApp() {
+            if (!this.deferredInstallPrompt) {
+                this.toast('App is already installed or cannot be installed');
+                return;
+            }
+
+            // Show the install prompt
+            this.deferredInstallPrompt.prompt();
+
+            // Wait for the user's response
+            const { outcome } = await this.deferredInstallPrompt.userChoice;
+
+            if (outcome === 'accepted') {
+                console.log('User accepted the install prompt');
+            } else {
+                console.log('User dismissed the install prompt');
+            }
+
+            // Clear the deferred prompt
+            this.deferredInstallPrompt = null;
+
+            // Hide install button
+            const installBtn = document.getElementById('btn-install-app');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+            }
+        },
+
+        // ... (cacheDOM and bindEvents remain same, skipping to keep chunk small. wait, replace_file_content needs contiguous block. I must be careful.) 
+        // The previous prompt had `cacheDOM`, `bindEvents` etc.  
+        // I will target specific blocks instead of the whole file. 
+
+        cacheDOM() {
+            this.dom = {
+                views: {
+                    home: document.getElementById('view-home'),
+                    classDetail: document.getElementById('view-class-detail'),
+                    quiz: document.getElementById('view-quiz'),
+                    admin: document.getElementById('view-admin'),
+                    profile: document.getElementById('view-student-profile'),
+                    dashboard: document.getElementById('view-dashboard'),
+                    setEditor: document.getElementById('view-set-editor')
+                },
+                homeClassGrid: document.getElementById('class-list-grid'),
+                studentListGrid: document.getElementById('student-list-grid'),
+                quiz: {
+                    photo: document.getElementById('quiz-student-photo'),
+                    name: document.getElementById('quiz-student-name'),
+                    stats: document.getElementById('quiz-student-stats'),
+                    phase1: document.getElementById('question-phase'),
+                    phase2: document.getElementById('punishment-phase'),
+                    questionContainer: document.getElementById('question-cards-container'),
+                    questionDisplay: document.getElementById('active-question-display'),
+                    mcqContainer: document.getElementById('mcq-answer-container'),
+                    questionText: document.getElementById('question-text'),
+                    punishmentContainer: document.getElementById('punishment-cards-container'),
+                    punishmentAction: document.getElementById('punishment-action-area'),
+                    punishmentName: document.getElementById('punishment-name-display'),
+                    punishmentCount: document.getElementById('punishment-count-display'),
+                    btnWrong: document.getElementById('btn-answer-wrong'),
+                    btnCorrect: document.getElementById('btn-answer-correct'),
+                    btnConfirm: document.getElementById('btn-confirm-punishment')
+                },
+                admin: {
+                    classList: document.getElementById('admin-class-list'),
+                    studentList: document.getElementById('admin-student-list'),
+                    setList: document.getElementById('admin-set-list'),
+                    punishmentList: document.getElementById('admin-punishment-list'),
+                    classSelect: document.getElementById('admin-select-class'),
+                    questionList: document.getElementById('admin-question-list'),
+                    questionCountBadge: document.getElementById('question-count-badge'),
+                    historyList: document.getElementById('admin-history-list')
                 }
             };
-        });
+            console.log('🏗️ App: DOM Caching Successful');
+        },
 
-        document.getElementById('setting-card-count').onchange = (e) => {
-            let s = DataManager.getSettings();
-            s.cardCount = parseInt(e.target.value);
-            DataManager.saveSettings(s);
-        };
-        document.getElementById('btn-reset-data').onclick = () => {
-            if (confirm('Are you sure? This will delete EVERYTHING.')) {
-                DataManager.resetAll();
-                window.location.reload();
+        bindEvents() {
+            console.log('🔗 App: Binding Button Events...');
+
+            const bind = (id, fn) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.onclick = fn;
+                } else {
+                    console.warn(`⚠️ App: Element #${id} not found for binding`);
+                }
+            };
+
+            bind('btn-home', () => { console.log('🖱️ Button Click: Home'); SoundManager.playButton(); this.renderHome(); });
+            bind('btn-admin', () => { console.log('🖱️ Button Click: Admin'); SoundManager.playButton(); this.renderAdmin(); });
+            bind('btn-global-history', () => { console.log('🖱️ Button Click: History'); SoundManager.playButton(); this.showGlobalHistory(); });
+            bind('btn-dashboard', () => { console.log('🖱️ Button Click: Dashboard'); SoundManager.playButton(); this.renderDashboard(); });
+
+            bind('btn-sound-toggle', () => {
+                console.log('🖱️ Button Click: Sound Toggle');
+                const on = SoundManager.toggle();
+                document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
+                document.getElementById('icon-sound-off').classList.toggle('hidden', on);
+                if (on && SoundManager.ctx.state === 'suspended') SoundManager.ctx.resume();
+            });
+
+            bind('btn-install-app', () => {
+                console.log('🖱️ Button Click: Install App');
+                SoundManager.playButton();
+                this.installApp();
+            });
+
+            bind('btn-sync-data', () => {
+                console.log('🖱️ Button Click: Manual Sync');
+                SoundManager.playButton();
+                this.toast('Syncing with cloud...');
+                DataManager.syncWithCloud();
+            });
+
+            // Admin Tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.onclick = () => {
+                    SoundManager.playButton();
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('active', 'gradient-primary', 'text-white', 'shadow-md');
+                        b.classList.add('text-slate-600', 'bg-white');
+                    });
+                    document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+
+                    btn.classList.add('active', 'gradient-primary', 'text-white', 'shadow-md');
+                    btn.classList.remove('text-slate-600', 'bg-white');
+                    document.getElementById(btn.dataset.tab).classList.remove('hidden');
+                };
+            });
+
+            document.getElementById('btn-add-class').onclick = () => this.handleAdminAddClass();
+            document.getElementById('btn-add-student').onclick = () => this.handleAdminAddStudent();
+            document.getElementById('input-student-photo').onchange = (e) => {
+                if (e.target.files[0]) document.getElementById('file-name-display').textContent = e.target.files[0].name;
+            };
+            document.getElementById('admin-select-class').onchange = () => this.renderAdminStudentList();
+
+            document.getElementById('btn-add-set').onclick = () => this.handleAdminAddSet();
+            document.getElementById('btn-add-set').onclick = () => this.handleAdminAddSet();
+            document.getElementById('btn-add-question').onclick = () => this.handleAdminAddQuestion();
+            document.getElementById('btn-cancel-edit-question').onclick = () => this.cancelEditQuestion();
+
+            document.getElementById('btn-add-punishment').onclick = () => this.handleAdminAddPunishment();
+
+            // Question type toggle
+            document.querySelectorAll('input[name="question-type"]').forEach(radio => {
+                radio.onchange = (e) => {
+                    const mcqContainer = document.getElementById('mcq-options-container');
+                    const textRadio = document.querySelector('input[name="question-type"][value="text"]');
+                    const mcqRadio = document.querySelector('input[name="question-type"][value="mcq"]');
+
+                    // Get the label divs
+                    const textLabel = textRadio?.parentElement?.querySelector('.text-type-badge');
+                    const mcqLabel = mcqRadio?.parentElement?.querySelector('.text-type-badge');
+
+                    if (e.target.value === 'mcq') {
+                        mcqContainer.classList.remove('hidden');
+
+                        // Update visual states
+                        if (mcqLabel) {
+                            mcqLabel.textContent = '🎯 MCQ';
+                            mcqLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                            mcqLabel.classList.remove('text-slate-500');
+                        }
+                        if (textLabel) {
+                            textLabel.textContent = '📝 Text';
+                            textLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                            textLabel.classList.add('text-slate-500');
+                        }
+                    } else {
+                        mcqContainer.classList.add('hidden');
+
+                        // Update visual states
+                        if (textLabel) {
+                            textLabel.textContent = '📝 Text';
+                            textLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                            textLabel.classList.remove('text-slate-500');
+                        }
+                        if (mcqLabel) {
+                            mcqLabel.textContent = '🎯 MCQ';
+                            mcqLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
+                            mcqLabel.classList.add('text-slate-500');
+                        }
+                    }
+                };
+            });
+
+            document.getElementById('setting-card-count').onchange = (e) => {
+                let s = DataManager.getSettings();
+                s.cardCount = parseInt(e.target.value);
+                DataManager.saveSettings(s);
+            };
+            document.getElementById('btn-reset-data').onclick = () => {
+                if (confirm('Are you sure? This will delete EVERYTHING.')) {
+                    DataManager.resetAll();
+                    window.location.reload();
+                }
+            };
+
+            document.getElementById('btn-close-history').onclick = () => document.getElementById('modal-student-history').classList.add('hidden');
+            document.getElementById('btn-apply-filter').onclick = () => this.filterHistory();
+            document.getElementById('btn-filter-today').onclick = () => this.filterHistoryToday();
+
+            this.dom.quiz.btnCorrect.onclick = () => this.handleQuizCorrect();
+            this.dom.quiz.btnWrong.onclick = () => this.handleQuizWrong();
+            this.dom.quiz.btnConfirm.onclick = () => this.finishTurn();
+
+            document.getElementById('btn-back-profile').onclick = () => {
+                SoundManager.playButton();
+                this.renderClassDetail(this.currentClassId);
+            };
+        },
+
+        showView(viewName) {
+            Object.values(this.dom.views).forEach(el => el && el.classList.add('hidden'));
+            if (this.dom.views[viewName]) this.dom.views[viewName].classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            // Header and App Container Full Screen Logic
+            const header = document.getElementById('main-header');
+            const app = document.getElementById('app');
+
+            if (viewName === 'quiz' || viewName === 'setEditor') {
+                document.body.classList.remove('p-4');
+                header.classList.add('hidden');
+                app.classList.remove('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'my-4', 'shadow-2xl', 'glass-effect');
+                app.classList.add('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
+            } else {
+                document.body.classList.add('p-4');
+                header.classList.remove('hidden');
+                app.classList.remove('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
+                app.classList.add('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'shadow-2xl', 'glass-effect');
             }
-        };
+        },
 
-        document.getElementById('btn-close-history').onclick = () => document.getElementById('modal-student-history').classList.add('hidden');
-        document.getElementById('btn-apply-filter').onclick = () => this.filterHistory();
-        document.getElementById('btn-filter-today').onclick = () => this.filterHistoryToday();
+        // Generic Confirmation Modal System
+        showConfirm(options) {
+            const {
+                title = 'Confirm Action',
+                message = 'Are you sure you want to proceed?',
+                confirmText = 'Confirm',
+                confirmColor = 'gradient-danger', // or 'gradient-success', 'gradient-primary'
+                icon = 'warning', // 'warning', 'danger', 'success', 'question'
+                onConfirm = () => { }
+            } = options;
 
-        this.dom.quiz.btnCorrect.onclick = () => this.handleQuizCorrect();
-        this.dom.quiz.btnWrong.onclick = () => this.handleQuizWrong();
-        this.dom.quiz.btnConfirm.onclick = () => this.finishTurn();
+            // Store the callback
+            this.pendingConfirmAction = onConfirm;
 
-        document.getElementById('btn-back-profile').onclick = () => {
-            SoundManager.playButton();
-            this.renderClassDetail(this.currentClassId);
-        };
-    },
+            // Set modal content
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
 
-    showView(viewName) {
-        Object.values(this.dom.views).forEach(el => el && el.classList.add('hidden'));
-        if (this.dom.views[viewName]) this.dom.views[viewName].classList.remove('hidden');
-        window.scrollTo(0, 0);
+            const confirmBtn = document.getElementById('confirm-action-btn');
+            confirmBtn.textContent = confirmText;
+            confirmBtn.className = `flex-1 py-4 rounded-xl ${confirmColor} text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all`;
 
-        // Header and App Container Full Screen Logic
-        const header = document.getElementById('main-header');
-        const app = document.getElementById('app');
-
-        if (viewName === 'quiz' || viewName === 'setEditor') {
-            document.body.classList.remove('p-4');
-            header.classList.add('hidden');
-            app.classList.remove('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'my-4', 'shadow-2xl', 'glass-effect');
-            app.classList.add('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
-        } else {
-            document.body.classList.add('p-4');
-            header.classList.remove('hidden');
-            app.classList.remove('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
-            app.classList.add('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'shadow-2xl', 'glass-effect');
-        }
-    },
-
-    // Generic Confirmation Modal System
-    showConfirm(options) {
-        const {
-            title = 'Confirm Action',
-            message = 'Are you sure you want to proceed?',
-            confirmText = 'Confirm',
-            confirmColor = 'gradient-danger', // or 'gradient-success', 'gradient-primary'
-            icon = 'warning', // 'warning', 'danger', 'success', 'question'
-            onConfirm = () => { }
-        } = options;
-
-        // Store the callback
-        this.pendingConfirmAction = onConfirm;
-
-        // Set modal content
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-
-        const confirmBtn = document.getElementById('confirm-action-btn');
-        confirmBtn.textContent = confirmText;
-        confirmBtn.className = `flex-1 py-4 rounded-xl ${confirmColor} text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all`;
-
-        // Set icon
-        const iconContainer = document.getElementById('confirm-icon-container');
-        const icons = {
-            warning: {
-                bg: 'bg-orange-500',
-                svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            // Set icon
+            const iconContainer = document.getElementById('confirm-icon-container');
+            const icons = {
+                warning: {
+                    bg: 'bg-orange-500',
+                    svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                     <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>`
-            },
-            danger: {
-                bg: 'gradient-danger',
-                svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                },
+                danger: {
+                    bg: 'gradient-danger',
+                    svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="15" y1="9" x2="9" y2="15"></line>
                     <line x1="9" y1="9" x2="15" y2="15"></line>
                 </svg>`
-            },
-            success: {
-                bg: 'gradient-success',
-                svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                },
+                success: {
+                    bg: 'gradient-success',
+                    svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
                     <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>`
-            },
-            question: {
-                bg: 'gradient-primary',
-                svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                },
+                question: {
+                    bg: 'gradient-primary',
+                    svg: `<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                     <circle cx="12" cy="12" r="10"></circle>
                     <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                 </svg>`
+                }
+            };
+
+            const selectedIcon = icons[icon] || icons.warning;
+            iconContainer.className = `w-20 h-20 rounded-full ${selectedIcon.bg} mx-auto mb-6 flex items-center justify-center`;
+            iconContainer.innerHTML = selectedIcon.svg;
+
+            // Show modal
+            document.getElementById('generic-confirm-modal').classList.remove('hidden');
+        },
+
+        closeGenericConfirm() {
+            document.getElementById('generic-confirm-modal').classList.add('hidden');
+            this.pendingConfirmAction = null;
+        },
+
+        executeConfirmedAction() {
+            if (this.pendingConfirmAction) {
+                this.pendingConfirmAction();
+                this.closeGenericConfirm();
             }
-        };
+        },
 
-        const selectedIcon = icons[icon] || icons.warning;
-        iconContainer.className = `w-20 h-20 rounded-full ${selectedIcon.bg} mx-auto mb-6 flex items-center justify-center`;
-        iconContainer.innerHTML = selectedIcon.svg;
+        // Example usage for delete operations
+        confirmDelete(itemType, itemName, deleteCallback) {
+            this.showConfirm({
+                title: `Delete ${itemType}?`,
+                message: `Are you sure you want to delete "${itemName}"? This action cannot be undone.`,
+                confirmText: 'Yes, Delete',
+                confirmColor: 'gradient-danger',
+                icon: 'danger',
+                onConfirm: deleteCallback
+            });
+        },
 
-        // Show modal
-        document.getElementById('generic-confirm-modal').classList.remove('hidden');
-    },
+        toast(msg) {
+            const t = document.getElementById('toast');
+            const m = document.getElementById('toast-msg');
+            if (!m) return;
+            m.innerText = msg;
+            t.classList.remove('hidden');
+            t.classList.add('flex');
+            setTimeout(() => {
+                t.classList.add('hidden');
+                t.classList.remove('flex');
+            }, 3000);
+        },
 
-    closeGenericConfirm() {
-        document.getElementById('generic-confirm-modal').classList.add('hidden');
-        this.pendingConfirmAction = null;
-    },
+        renderHome() {
+            if (!this.dom || !this.dom.homeClassGrid) return;
+            this.showView('home');
+            const list = DataManager.getClasses();
+            const container = this.dom.homeClassGrid;
+            container.innerHTML = '';
 
-    executeConfirmedAction() {
-        if (this.pendingConfirmAction) {
-            this.pendingConfirmAction();
-            this.closeGenericConfirm();
-        }
-    },
+            if (list.length === 0) {
+                document.getElementById('no-classes-msg').classList.remove('hidden');
+            } else {
+                document.getElementById('no-classes-msg').classList.add('hidden');
+            }
 
-    // Example usage for delete operations
-    confirmDelete(itemType, itemName, deleteCallback) {
-        this.showConfirm({
-            title: `Delete ${itemType}?`,
-            message: `Are you sure you want to delete "${itemName}"? This action cannot be undone.`,
-            confirmText: 'Yes, Delete',
-            confirmColor: 'gradient-danger',
-            icon: 'danger',
-            onConfirm: deleteCallback
-        });
-    },
+            const gradients = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+            ];
 
-    toast(msg) {
-        const t = document.getElementById('toast');
-        const m = document.getElementById('toast-msg');
-        if (!m) return;
-        m.innerText = msg;
-        t.classList.remove('hidden');
-        t.classList.add('flex');
-        setTimeout(() => {
-            t.classList.add('hidden');
-            t.classList.remove('flex');
-        }, 3000);
-    },
+            list.forEach((c, idx) => {
+                const students = DataManager.getStudents(c.id);
+                const div = document.createElement('div');
+                div.className = 'class-card glass-effect rounded-3xl overflow-hidden cursor-pointer hover:shadow-2xl transition-all group border-2 border-white shadow-lg animate-float-in';
+                div.style.animationDelay = `${idx * 100}ms`;
 
-    renderHome() {
-        if (!this.dom || !this.dom.homeClassGrid) return;
-        this.showView('home');
-        const list = DataManager.getClasses();
-        const container = this.dom.homeClassGrid;
-        container.innerHTML = '';
-
-        if (list.length === 0) {
-            document.getElementById('no-classes-msg').classList.remove('hidden');
-        } else {
-            document.getElementById('no-classes-msg').classList.add('hidden');
-        }
-
-        const gradients = [
-            'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-            'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-            'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-            'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-            'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
-        ];
-
-        list.forEach((c, idx) => {
-            const students = DataManager.getStudents(c.id);
-            const div = document.createElement('div');
-            div.className = 'class-card glass-effect rounded-3xl overflow-hidden cursor-pointer hover:shadow-2xl transition-all group border-2 border-white shadow-lg animate-float-in';
-            div.style.animationDelay = `${idx * 100}ms`;
-
-            div.innerHTML = `
+                div.innerHTML = `
                 <div class="h-32 relative overflow-hidden" style="background: ${gradients[idx % gradients.length]}">
                     <div class="absolute inset-0 bg-black/10"></div>
                     <div class="absolute inset-0 flex items-center justify-center">
@@ -868,30 +904,30 @@ const App = {
                     </div>
                 </div>
             `;
-            div.onclick = () => { SoundManager.playButton(); this.renderClassDetail(c.id); };
-            container.appendChild(div);
-        });
-    },
+                div.onclick = () => { SoundManager.playButton(); this.renderClassDetail(c.id); };
+                container.appendChild(div);
+            });
+        },
 
-    renderDashboard(selectedDate = null, selectedSetId = null) {
-        this.showView('dashboard');
-        const container = document.getElementById('dashboard-content');
-        container.innerHTML = '';
+        renderDashboard(selectedDate = null, selectedSetId = null) {
+            this.showView('dashboard');
+            const container = document.getElementById('dashboard-content');
+            container.innerHTML = '';
 
-        // Add date AND question set filter at the top
-        const dateFilterDiv = document.createElement('div');
-        dateFilterDiv.className = 'mb-6 bg-white p-4 rounded-2xl shadow-lg border-2 border-slate-100 space-y-4';
+            // Add date AND question set filter at the top
+            const dateFilterDiv = document.createElement('div');
+            dateFilterDiv.className = 'mb-6 bg-white p-4 rounded-2xl shadow-lg border-2 border-slate-100 space-y-4';
 
-        const today = new Date();
-        const dateStr = selectedDate || today.toISOString().split('T')[0];
+            const today = new Date();
+            const dateStr = selectedDate || today.toISOString().split('T')[0];
 
-        // Get all question sets for dropdown
-        const allSets = DataManager.getSets();
-        const setOptions = allSets.map(s =>
-            `<option value="${s.id}" ${selectedSetId === s.id ? 'selected' : ''}>${s.name}</option>`
-        ).join('');
+            // Get all question sets for dropdown
+            const allSets = DataManager.getSets();
+            const setOptions = allSets.map(s =>
+                `<option value="${s.id}" ${selectedSetId === s.id ? 'selected' : ''}>${s.name}</option>`
+            ).join('');
 
-        dateFilterDiv.innerHTML = `
+            dateFilterDiv.innerHTML = `
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
@@ -930,48 +966,48 @@ const App = {
                 </div>
             </div>
         `;
-        container.appendChild(dateFilterDiv);
+            container.appendChild(dateFilterDiv);
 
-        // Get all students from all classes
-        const classes = DataManager.getClasses();
-        const allStudents = [];
+            // Get all students from all classes
+            const classes = DataManager.getClasses();
+            const allStudents = [];
 
-        // Use selected date or today
-        const filterDate = selectedDate ? new Date(selectedDate).toDateString() : today.toDateString();
+            // Use selected date or today
+            const filterDate = selectedDate ? new Date(selectedDate).toDateString() : today.toDateString();
 
-        classes.forEach(cls => {
-            const students = DataManager.getStudents(cls.id);
-            students.forEach(s => {
-                // Filter history by selected date AND optionally by question set
-                let dateHistory = s.history ? s.history.filter(h => {
-                    if (!h.timestamp) return false;
-                    const histDate = new Date(h.timestamp).toDateString();
-                    return histDate === filterDate;
-                }) : [];
+            classes.forEach(cls => {
+                const students = DataManager.getStudents(cls.id);
+                students.forEach(s => {
+                    // Filter history by selected date AND optionally by question set
+                    let dateHistory = s.history ? s.history.filter(h => {
+                        if (!h.timestamp) return false;
+                        const histDate = new Date(h.timestamp).toDateString();
+                        return histDate === filterDate;
+                    }) : [];
 
-                // Further filter by question set if selected
-                if (selectedSetId && dateHistory.length > 0) {
-                    dateHistory = dateHistory.filter(h => h.questionSetId === selectedSetId);
-                }
+                    // Further filter by question set if selected
+                    if (selectedSetId && dateHistory.length > 0) {
+                        dateHistory = dateHistory.filter(h => h.questionSetId === selectedSetId);
+                    }
 
-                const correctCount = dateHistory.filter(h => h.type === 'correct').length;
-                const wrongCount = dateHistory.filter(h => h.type === 'punishment').length;
-                const pendingCount = dateHistory.filter(h => h.status === 'pending').length;
-                const score = (correctCount * 10) - (wrongCount * 5); // Calculate score
+                    const correctCount = dateHistory.filter(h => h.type === 'correct').length;
+                    const wrongCount = dateHistory.filter(h => h.type === 'punishment').length;
+                    const pendingCount = dateHistory.filter(h => h.status === 'pending').length;
+                    const score = (correctCount * 10) - (wrongCount * 5); // Calculate score
 
-                allStudents.push({
-                    ...s,
-                    className: cls.name,
-                    correctCount,
-                    wrongCount,
-                    pendingCount,
-                    score
+                    allStudents.push({
+                        ...s,
+                        className: cls.name,
+                        correctCount,
+                        wrongCount,
+                        pendingCount,
+                        score
+                    });
                 });
             });
-        });
 
-        if (allStudents.length === 0) {
-            container.innerHTML = `
+            if (allStudents.length === 0) {
+                container.innerHTML = `
                 <div class="text-center py-20 text-slate-400">
                     <div class="w-24 h-24 rounded-full bg-slate-200 mx-auto mb-6 flex items-center justify-center">
                         <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -982,29 +1018,30 @@ const App = {
                     <p class="text-sm mt-2">Add students to see rankings</p>
                 </div>
             `;
-            return;
-        }
+                return;
+            }
 
-        // Sort by score (highest first)
-        allStudents.sort((a, b) => b.score - a.score);
+            // Sort by score (highest first)
+            allStudents.sort((a, b) => b.score - a.score);
 
-        // Medal colors for top 3
-        const medals = ['🥇', '🥈', '🥉'];
-        const gradients = [
-            'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)', // Gold
-            'linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%)', // Silver
-            'linear-gradient(135deg, #CD7F32 0%, #B87333 100%)'  // Bronze
-        ];
+            // Medal colors for top 3
+            const medals = ['🥇', '🥈', '🥉'];
+            const gradients = [
+                'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)', // Gold
+                'linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%)', // Silver
+                'linear-gradient(135deg, #CD7F32 0%, #B87333 100%)'  // Bronze
+            ];
 
-        allStudents.forEach((student, idx) => {
-            const rank = idx + 1;
-            const isTopThree = rank <= 3;
+            allStudents.forEach((student, idx) => {
+                const rank = idx + 1;
+                const isTopThree = rank <= 3;
 
-            const card = document.createElement('div');
-            card.className = `glass-effect rounded-3xl p-6 border-2 ${isTopThree ? 'border-yellow-200' : 'border-white'} shadow-lg hover:shadow-2xl transition-all cursor-pointer animate-float-in`;
-            card.style.animationDelay = `${idx * 50}ms`;
+                const card = document.createElement('div');
+                card.className = `glass-effect rounded-3xl p-6 border-2 ${isTopThree ? 'border-yellow-200' : 'border-white'} shadow-lg hover:shadow-2xl transition-all cursor-pointer animate-float-in`;
+                card.style.animationDelay = `${idx * 50}ms`;
+                card.onclick = () => { SoundManager.playButton(); this.renderProfile(student.id); };
 
-            card.innerHTML = `
+                card.innerHTML = `
                 <div class="flex items-center gap-6">
                     ${isTopThree ? `
                         <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-5xl shadow-xl" style="background: ${gradients[idx]}">
@@ -1061,55 +1098,55 @@ const App = {
                 </div>
             `;
 
-            card.onclick = () => {
-                SoundManager.playButton();
-                this.renderProfile(student.id);
-            };
+                card.onclick = () => {
+                    SoundManager.playButton();
+                    this.renderProfile(student.id);
+                };
 
-            container.appendChild(card);
-        });
-    },
+                container.appendChild(card);
+            });
+        },
 
-    renderClassDetail(classId) {
-        this.currentClassId = classId;
-        const cls = DataManager.getClasses().find(c => c.id === classId);
-        if (!cls) return this.renderHome();
+        renderClassDetail(classId) {
+            this.currentClassId = classId;
+            const cls = DataManager.getClasses().find(c => c.id === classId);
+            if (!cls) return this.renderHome();
 
-        this.showView('classDetail');
+            this.showView('classDetail');
 
-        // Format: "Class 1 Std" or just the class name
-        const titleEl = document.getElementById('class-detail-title');
-        titleEl.innerHTML = `<span class="text-slate-600 text-2xl font-medium">Class</span> <span class="text-5xl">${cls.name}</span> <span class="text-2xl font-medium text-slate-600">Std</span>`;
+            // Format: "Class 1 Std" or just the class name
+            const titleEl = document.getElementById('class-detail-title');
+            titleEl.innerHTML = `<span class="text-slate-600 text-2xl font-medium">Class</span> <span class="text-5xl">${cls.name}</span> <span class="text-2xl font-medium text-slate-600">Std</span>`;
 
-        const select = document.getElementById('select-question-set');
-        select.innerHTML = '<option value="">Choose a question set...</option>';
-        DataManager.getSets().forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = s.id;
-            opt.textContent = s.name;
-            if (this.selectedSetId === s.id) opt.selected = true;
-            select.appendChild(opt);
-        });
-        select.onchange = (e) => this.selectedSetId = e.target.value;
+            const select = document.getElementById('select-question-set');
+            select.innerHTML = '<option value="">Choose a question set...</option>';
+            DataManager.getSets().forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                if (this.selectedSetId === s.id) opt.selected = true;
+                select.appendChild(opt);
+            });
+            select.onchange = (e) => this.selectedSetId = e.target.value;
 
-        const students = DataManager.getStudents(classId);
-        const grid = this.dom.studentListGrid;
-        grid.innerHTML = '';
+            const students = DataManager.getStudents(classId);
+            const grid = this.dom.studentListGrid;
+            grid.innerHTML = '';
 
-        students.forEach((s, idx) => {
-            const div = document.createElement('div');
-            div.className = 'student-card glass-effect rounded-3xl p-6 shadow-lg border-2 border-white cursor-pointer hover:shadow-2xl transition-all text-center group active:scale-95 animate-float-in';
-            div.style.animationDelay = `${idx * 50}ms`;
+            students.forEach((s, idx) => {
+                const div = document.createElement('div');
+                div.className = 'student-card glass-effect rounded-3xl p-6 shadow-lg border-2 border-white cursor-pointer hover:shadow-2xl transition-all text-center group active:scale-95 animate-float-in';
+                div.style.animationDelay = `${idx * 50}ms`;
 
-            const src = s.photo ? s.photo : '';
-            const correctCount = s.history ? s.history.filter(h => h.type === 'correct').length : 0;
-            const wrongCount = s.history ? s.history.filter(h => h.type === 'punishment').length : 0;
-            const pendingCount = s.history ? s.history.filter(h => h.status === 'pending').length : 0;
+                const src = s.photo ? s.photo : '';
+                const correctCount = s.history ? s.history.filter(h => h.type === 'correct').length : 0;
+                const wrongCount = s.history ? s.history.filter(h => h.type === 'punishment').length : 0;
+                const pendingCount = s.history ? s.history.filter(h => h.status === 'pending').length : 0;
 
-            div.innerHTML = `
+                div.innerHTML = `
                 <div class="relative w-20 h-20 mx-auto mb-4">
                     ${src ? `<img src="${src}" class="w-full h-full object-cover rounded-2xl border-4 border-white shadow-lg group-hover:scale-110 transition-transform">` :
-                    `<div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 rounded-2xl flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform shadow-lg border-4 border-white cursor-pointer">
+                        `<div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 rounded-2xl flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform shadow-lg border-4 border-white cursor-pointer">
                         <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="8" r="4"/>
                             <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
@@ -1143,129 +1180,149 @@ const App = {
                 </div>
             `;
 
-            // Long press functionality
-            let pressTimer;
-            let isLongPress = false;
+                // Long press functionality
+                let pressTimer;
+                let isLongPress = false;
 
-            const startPress = (e) => {
-                isLongPress = false;
-                pressTimer = setTimeout(() => {
-                    isLongPress = true;
-                    div.classList.add('scale-95');
-                    // Haptic feedback if available
-                    if (navigator.vibrate) navigator.vibrate(50);
+                const startPress = (e) => {
+                    isLongPress = false;
+                    pressTimer = setTimeout(() => {
+                        isLongPress = true;
+                        div.classList.add('scale-95');
+                        // Haptic feedback if available
+                        if (navigator.vibrate) navigator.vibrate(50);
 
-                    SoundManager.playButton();
-                    this.showHistory(s.id);
-                }, 500); // 500ms for long press
-            };
+                        SoundManager.playButton();
+                        this.showHistory(s.id);
+                    }, 500); // 500ms for long press
+                };
 
-            const cancelPress = () => {
-                clearTimeout(pressTimer);
-                div.classList.remove('scale-95');
-            };
+                const cancelPress = () => {
+                    clearTimeout(pressTimer);
+                    div.classList.remove('scale-95');
+                };
 
-            const handleClick = () => {
-                clearTimeout(pressTimer);
-                div.classList.remove('scale-95');
+                const handleClick = () => {
+                    clearTimeout(pressTimer);
+                    div.classList.remove('scale-95');
 
-                if (!isLongPress) {
-                    // Normal click - start quiz
-                    if (!this.selectedSetId) {
-                        this.toast('⚠️ Please select a question set first!');
-                        return;
+                    if (!isLongPress) {
+                        // Normal click - start quiz
+                        if (!this.selectedSetId) {
+                            this.toast('⚠️ Please select a question set first!');
+                            return;
+                        }
+                        SoundManager.playButton();
+                        this.startQuiz(s.id);
                     }
-                    SoundManager.playButton();
-                    this.startQuiz(s.id);
-                }
-            };
+                };
 
-            // Mouse events
-            div.addEventListener('mousedown', startPress);
-            div.addEventListener('mouseup', handleClick);
-            div.addEventListener('mouseleave', cancelPress);
+                // Mouse events
+                div.addEventListener('mousedown', startPress);
+                div.addEventListener('mouseup', handleClick);
+                div.addEventListener('mouseleave', cancelPress);
 
-            // Touch events
-            div.addEventListener('touchstart', startPress);
-            div.addEventListener('touchend', handleClick);
-            div.addEventListener('touchcancel', cancelPress);
+                // Touch events
+                div.addEventListener('touchstart', startPress);
+                div.addEventListener('touchend', handleClick);
+                div.addEventListener('touchcancel', cancelPress);
 
-            grid.appendChild(div);
-        });
-    },
+                grid.appendChild(div);
+            });
+        },
 
-    startQuiz(studentId) {
-        this.currentStudentId = studentId;
-        const student = DataManager.getStudent(studentId);
-        const qSet = DataManager.getSets().find(s => s.id === this.selectedSetId);
+        startQuiz(studentId) {
+            console.log('🏁 App: Starting Quiz for Student ID:', studentId);
+            this.currentStudentId = studentId;
 
-        if (!qSet || qSet.questions.length === 0) {
-            this.toast('Selected set has no questions!');
-            return;
-        }
-
-        this.showView('quiz');
-
-        this.dom.quiz.name.innerText = student.name;
-        this.dom.quiz.stats.innerText = `Punishments: ${student.totalPunishments}`;
-
-        const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E";
-        this.dom.quiz.photo.src = student.photo || placeholder;
-
-        this.dom.quiz.photo.onclick = () => this.renderProfile(studentId);
-
-        this.dom.quiz.phase1.classList.remove('hidden');
-        this.dom.quiz.phase2.classList.add('hidden');
-
-        // Hide answer areas initially
-        if (this.dom.quiz.mcqContainer) this.dom.quiz.mcqContainer.classList.add('hidden');
-        if (this.dom.quiz.questionDisplay) this.dom.quiz.questionDisplay.classList.add('hidden');
-        if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
-
-        this.dom.quiz.questionContainer.innerHTML = '';
-        this.dom.quiz.questionContainer.classList.remove('hidden');
-
-        // Shuffle questions first to ensure random selection each time
-        const shuffledQuestions = [...qSet.questions].sort(() => Math.random() - 0.5);
-
-        // Generate Cards with questions
-        let count = parseInt(DataManager.getSettings().cardCount) || 3;
-        // Limit to available questions only (no max)
-        const maxCards = shuffledQuestions.length;
-        if (count > maxCards) count = maxCards;
-
-        // Get student's answered questions for this set
-        if (!student.answeredQuestions) student.answeredQuestions = {};
-        const answeredForSet = student.answeredQuestions[this.selectedSetId] || [];
-
-        // Set default allowRepeat to true if undefined (for old question sets)
-        // This means OFF button will show by default
-        if (qSet.allowRepeat === undefined) qSet.allowRepeat = true;
-
-        // Filter out answered questions if repeat is not allowed
-        let availableQuestions = shuffledQuestions;
-        if (qSet.allowRepeat === false && answeredForSet.length > 0) {
-            availableQuestions = shuffledQuestions.filter(q => !answeredForSet.includes(q.text));
-            // If all questions answered, reset the tracking
-            if (availableQuestions.length === 0) {
-                student.answeredQuestions[this.selectedSetId] = [];
-                availableQuestions = shuffledQuestions;
-                DataManager.updateStudent(studentId, { answeredQuestions: student.answeredQuestions });
+            const student = DataManager.getStudent(studentId);
+            if (!student) {
+                console.error('❌ App: Student not found!', studentId);
+                this.toast('Error: Student data missing!');
+                return;
             }
-        }
 
-        // Update count based on available questions
-        if (count > availableQuestions.length) count = availableQuestions.length;
+            const qSet = DataManager.getSets().find(s => s.id === this.selectedSetId);
+            if (!qSet || !Array.isArray(qSet.questions) || qSet.questions.length === 0) {
+                console.warn('⚠️ App: Question set invalid or empty');
+                this.toast('Selected set has no questions!');
+                return;
+            }
 
-        for (let i = 0; i < count; i++) {
-            // Use available questions (filtered for no-repeat)
-            const randomQ = availableQuestions[i % availableQuestions.length];
+            console.log('📝 App: Using Question Set:', qSet.name);
 
-            const card = document.createElement('div');
-            card.className = 'game-card animate-float-in';
-            card.style.animationDelay = `${i * 100}ms`;
+            // show view first
+            this.showView('quiz');
 
-            card.innerHTML = `
+            // Set UI details
+            if (this.dom.quiz.name) this.dom.quiz.name.innerText = student.name;
+            if (this.dom.quiz.stats) this.dom.quiz.stats.innerText = `Punishments: ${student.totalPunishments || 0}`;
+
+            const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E";
+            if (this.dom.quiz.photo) {
+                this.dom.quiz.photo.src = student.photo || placeholder;
+                this.dom.quiz.photo.onclick = () => this.renderProfile(studentId);
+            }
+
+            // Phase Management
+            // Reset punishment phase
+            if (this.dom.quiz.phase2) this.dom.quiz.phase2.classList.add('hidden');
+
+            // Hide specific answer areas inside quiz
+            if (this.dom.quiz.mcqContainer) this.dom.quiz.mcqContainer.classList.add('hidden');
+            if (this.dom.quiz.questionDisplay) this.dom.quiz.questionDisplay.classList.add('hidden');
+            if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
+
+            // Clear and show cards container
+            const container = this.dom.quiz.questionContainer;
+            if (container) {
+                container.innerHTML = '';
+                container.classList.remove('hidden');
+            } else {
+                console.error('❌ App: questionContainer not found in DOM!');
+            }
+
+            // Shuffle questions first to ensure random selection each time
+            const shuffledQuestions = [...qSet.questions].sort(() => Math.random() - 0.5);
+
+            // Generate Cards with questions
+            let count = parseInt(DataManager.getSettings().cardCount) || 3;
+            // Limit to available questions only (no max)
+            const maxCards = shuffledQuestions.length;
+            if (count > maxCards) count = maxCards;
+
+            // Get student's answered questions for this set
+            if (!student.answeredQuestions) student.answeredQuestions = {};
+            const answeredForSet = student.answeredQuestions[this.selectedSetId] || [];
+
+            // Set default allowRepeat to true if undefined (for old question sets)
+            // This means OFF button will show by default
+            if (qSet.allowRepeat === undefined) qSet.allowRepeat = true;
+
+            // Filter out answered questions if repeat is not allowed
+            let availableQuestions = shuffledQuestions;
+            if (qSet.allowRepeat === false && answeredForSet.length > 0) {
+                availableQuestions = shuffledQuestions.filter(q => !answeredForSet.includes(q.text));
+                // If all questions answered, reset the tracking
+                if (availableQuestions.length === 0) {
+                    student.answeredQuestions[this.selectedSetId] = [];
+                    availableQuestions = shuffledQuestions;
+                    DataManager.updateStudent(studentId, { answeredQuestions: student.answeredQuestions });
+                }
+            }
+
+            // Update count based on available questions
+            if (count > availableQuestions.length) count = availableQuestions.length;
+
+            for (let i = 0; i < count; i++) {
+                // Use available questions (filtered for no-repeat)
+                const randomQ = availableQuestions[i % availableQuestions.length];
+
+                const card = document.createElement('div');
+                card.className = 'game-card animate-float-in';
+                card.style.animationDelay = `${i * 100}ms`;
+
+                card.innerHTML = `
                 <div class="game-card-inner">
                    <div class="game-card-front flex items-center justify-center">
                        <span class="text-8xl font-black text-white opacity-90">?</span>
@@ -1281,304 +1338,304 @@ const App = {
                 </div>
             `;
 
-            card.dataset.questionText = randomQ.text;
-            card.dataset.questionData = JSON.stringify(randomQ); // Store full question for MCQ support
+                card.dataset.questionText = randomQ.text;
+                card.dataset.questionData = JSON.stringify(randomQ); // Store full question for MCQ support
 
-            card.onclick = (e) => {
-                // Prevent if already flipped or disabled
-                if (card.classList.contains('flipped') || card.style.pointerEvents === 'none') return;
+                card.onclick = (e) => {
+                    // Prevent if already flipped or disabled
+                    if (card.classList.contains('flipped') || card.style.pointerEvents === 'none') return;
 
-                // Prevent bubbling
-                e.stopPropagation();
+                    // Prevent bubbling
+                    e.stopPropagation();
 
-                // Disable all cards immediately
-                const allCards = this.dom.quiz.questionContainer.querySelectorAll('.game-card');
-                allCards.forEach(c => {
-                    c.style.pointerEvents = 'none';
-                    if (c !== card) {
-                        c.style.opacity = '0.5';
+                    // Disable all cards immediately
+                    const allCards = this.dom.quiz.questionContainer.querySelectorAll('.game-card');
+                    allCards.forEach(c => {
+                        c.style.pointerEvents = 'none';
+                        if (c !== card) {
+                            c.style.opacity = '0.5';
+                        }
+                    });
+
+                    SoundManager.playFlip();
+                    card.classList.add('flipped');
+                    setTimeout(() => {
+                        const questionData = JSON.parse(card.dataset.questionData);
+                        this.revealQuestion(questionData);
+                    }, 800);
+                };
+                this.dom.quiz.questionContainer.appendChild(card);
+            }
+        },
+
+        revealQuestion(questionData) {
+            // Handle various data formats safely
+            let question = typeof questionData === 'string' ? { text: questionData, type: 'text' } : questionData;
+
+            // Ensure type exists
+            if (!question.type) question.type = 'text';
+
+            this.currentQuestion = question;
+            this.currentQuestionText = question.text;
+
+            // Show cards area
+            if (this.dom.quiz.questionContainer) this.dom.quiz.questionContainer.classList.remove('hidden');
+            if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
+
+            // Get containers directly to ensure we have them
+            const mcqContainer = document.getElementById('mcq-answer-container');
+            const textContainer = document.getElementById('active-question-display');
+
+            if (!mcqContainer || !textContainer) {
+                console.error('Containers not found');
+                return;
+            }
+
+            if (question.type === 'mcq' && question.options && question.options.length >= 2) {
+                // MCQ Logic with Shuffling
+                const shuffled = question.options.map((opt, idx) => ({ text: opt, originalIdx: idx }));
+                shuffled.sort(() => Math.random() - 0.5);
+                this.currentQuestion.shuffledCorrectIndex = shuffled.findIndex(opt => opt.originalIdx === question.correctIndex);
+
+                const allButtons = document.querySelectorAll('.mcq-option');
+                allButtons.forEach((btn, idx) => {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50'); // Reset styles
+
+                    if (idx < shuffled.length) {
+                        const textSpan = btn.querySelector('span[class*="option-text"]');
+                        if (textSpan) textSpan.textContent = shuffled[idx].text;
+                        btn.classList.remove('hidden');
                     }
                 });
 
-                SoundManager.playFlip();
-                card.classList.add('flipped');
-                setTimeout(() => {
-                    const questionData = JSON.parse(card.dataset.questionData);
-                    this.revealQuestion(questionData);
-                }, 800);
-            };
-            this.dom.quiz.questionContainer.appendChild(card);
-        }
-    },
-
-    revealQuestion(questionData) {
-        // Handle various data formats safely
-        let question = typeof questionData === 'string' ? { text: questionData, type: 'text' } : questionData;
-
-        // Ensure type exists
-        if (!question.type) question.type = 'text';
-
-        this.currentQuestion = question;
-        this.currentQuestionText = question.text;
-
-        // Show cards area
-        if (this.dom.quiz.questionContainer) this.dom.quiz.questionContainer.classList.remove('hidden');
-        if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
-
-        // Get containers directly to ensure we have them
-        const mcqContainer = document.getElementById('mcq-answer-container');
-        const textContainer = document.getElementById('active-question-display');
-
-        if (!mcqContainer || !textContainer) {
-            console.error('Containers not found');
-            return;
-        }
-
-        if (question.type === 'mcq' && question.options && question.options.length >= 2) {
-            // MCQ Logic with Shuffling
-            const shuffled = question.options.map((opt, idx) => ({ text: opt, originalIdx: idx }));
-            shuffled.sort(() => Math.random() - 0.5);
-            this.currentQuestion.shuffledCorrectIndex = shuffled.findIndex(opt => opt.originalIdx === question.correctIndex);
-
-            const allButtons = document.querySelectorAll('.mcq-option');
-            allButtons.forEach((btn, idx) => {
-                btn.classList.add('hidden');
-                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50'); // Reset styles
-
-                if (idx < shuffled.length) {
-                    const textSpan = btn.querySelector('span[class*="option-text"]');
-                    if (textSpan) textSpan.textContent = shuffled[idx].text;
-                    btn.classList.remove('hidden');
-                }
-            });
-
-            mcqContainer.classList.remove('hidden');
-            textContainer.classList.add('hidden');
-        } else {
-            // Text Question Logic - FORCE SHOW
-            mcqContainer.classList.add('hidden');
-            textContainer.classList.remove('hidden');
-            textContainer.style.display = 'flex'; // Force display just in case
-        }
-    },
-
-    handleQuizCorrect() {
-        if (!this.currentQuestionText) {
-            this.toast('No question selected!');
-            return;
-        }
-
-        SoundManager.playSuccess();
-        this.toast('Correct! MashaAllah');
-        DataManager.addCorrectAnswerToStudent(this.currentStudentId, this.currentQuestionText, this.selectedSetId);
-
-        // Track answered question for no-repeat feature
-        const student = DataManager.getStudent(this.currentStudentId);
-        if (!student.answeredQuestions) student.answeredQuestions = {};
-        if (!student.answeredQuestions[this.selectedSetId]) {
-            student.answeredQuestions[this.selectedSetId] = [];
-        }
-        if (!student.answeredQuestions[this.selectedSetId].includes(this.currentQuestionText)) {
-            student.answeredQuestions[this.selectedSetId].push(this.currentQuestionText);
-            DataManager.updateStudent(this.currentStudentId, { answeredQuestions: student.answeredQuestions });
-        }
-
-        setTimeout(() => this.finishTurn(), 1500);
-    },
-
-    handleQuizWrong() {
-        if (!this.currentQuestionText) {
-            this.toast('No question selected!');
-            return;
-        }
-
-        SoundManager.playWrong();
-        this.startPunishmentPhase();
-    },
-
-    handleMCQAnswer(optionIndex) {
-        if (!this.currentQuestion) return;
-
-        SoundManager.playButton();
-
-        // Check if answer is correct (use shuffled index if available)
-        const correctIdx = this.currentQuestion.shuffledCorrectIndex !== undefined ?
-            this.currentQuestion.shuffledCorrectIndex : this.currentQuestion.correctIndex;
-        const isCorrect = optionIndex === correctIdx;
-
-        // Visual feedback on selected option
-        const options = document.querySelectorAll('.mcq-option:not(.hidden)');
-        const selected = options[optionIndex];
-
-        if (isCorrect) {
-            // Correct answer - show success feedback
-            selected.classList.add('border-emerald-500', 'bg-emerald-50');
-            SoundManager.playSuccess();
-
-            setTimeout(() => {
-                this.handleQuizCorrect();
-            }, 800);
-        } else {
-            // Wrong answer - show error feedback and correct answer
-            selected.classList.add('border-red-500', 'bg-red-50');
-            const correctOption = options[correctIdx];
-            if (correctOption) {
-                correctOption.classList.add('border-emerald-500', 'bg-emerald-50');
+                mcqContainer.classList.remove('hidden');
+                textContainer.classList.add('hidden');
+            } else {
+                // Text Question Logic - FORCE SHOW
+                mcqContainer.classList.add('hidden');
+                textContainer.classList.remove('hidden');
+                textContainer.style.display = 'flex'; // Force display just in case
             }
+        },
+
+        handleQuizCorrect() {
+            if (!this.currentQuestionText) {
+                this.toast('No question selected!');
+                return;
+            }
+
+            SoundManager.playSuccess();
+            this.toast('Correct! MashaAllah');
+            DataManager.addCorrectAnswerToStudent(this.currentStudentId, this.currentQuestionText, this.selectedSetId);
+
+            // Track answered question for no-repeat feature
+            const student = DataManager.getStudent(this.currentStudentId);
+            if (!student.answeredQuestions) student.answeredQuestions = {};
+            if (!student.answeredQuestions[this.selectedSetId]) {
+                student.answeredQuestions[this.selectedSetId] = [];
+            }
+            if (!student.answeredQuestions[this.selectedSetId].includes(this.currentQuestionText)) {
+                student.answeredQuestions[this.selectedSetId].push(this.currentQuestionText);
+                DataManager.updateStudent(this.currentStudentId, { answeredQuestions: student.answeredQuestions });
+            }
+
+            setTimeout(() => this.finishTurn(), 1500);
+        },
+
+        handleQuizWrong() {
+            if (!this.currentQuestionText) {
+                this.toast('No question selected!');
+                return;
+            }
+
             SoundManager.playWrong();
+            this.startPunishmentPhase();
+        },
 
-            setTimeout(() => {
-                this.handleQuizWrong();
-            }, 1200);
-        }
-    },
+        handleMCQAnswer(optionIndex) {
+            if (!this.currentQuestion) return;
 
-    startPunishmentPhase() {
-        // Explicitly hide question elements
-        const qContainer = document.getElementById('question-cards-container');
-        const qText = document.getElementById('question-text');
-        const mcq = document.getElementById('mcq-answer-container');
-        const inputBtns = document.getElementById('active-question-display');
+            SoundManager.playButton();
 
-        if (qContainer) qContainer.classList.add('hidden');
-        if (qText) qText.classList.add('hidden');
-        if (mcq) mcq.classList.add('hidden');
-        if (inputBtns) inputBtns.classList.add('hidden');
+            // Check if answer is correct (use shuffled index if available)
+            const correctIdx = this.currentQuestion.shuffledCorrectIndex !== undefined ?
+                this.currentQuestion.shuffledCorrectIndex : this.currentQuestion.correctIndex;
+            const isCorrect = optionIndex === correctIdx;
 
-        this.dom.quiz.phase1.classList.add('hidden');
-        this.dom.quiz.phase2.classList.remove('hidden');
+            // Visual feedback on selected option
+            const options = document.querySelectorAll('.mcq-option:not(.hidden)');
+            const selected = options[optionIndex];
 
-        const container = this.dom.quiz.punishmentContainer;
-        container.innerHTML = '';
-        // Add horizontal flex layout - NO WRAP to keep all 3 cards in one row
-        container.className = 'flex flex-row justify-center items-center gap-4 md:gap-6';
+            if (isCorrect) {
+                // Correct answer - show success feedback
+                selected.classList.add('border-emerald-500', 'bg-emerald-50');
+                SoundManager.playSuccess();
 
-        // Hide result display and action button
-        const resultDisplay = document.getElementById('punishment-result-display');
-        if (resultDisplay) resultDisplay.classList.add('hidden');
-        this.dom.quiz.punishmentAction.classList.add('hidden');
+                setTimeout(() => {
+                    this.handleQuizCorrect();
+                }, 800);
+            } else {
+                // Wrong answer - show error feedback and correct answer
+                selected.classList.add('border-red-500', 'bg-red-50');
+                const correctOption = options[correctIdx];
+                if (correctOption) {
+                    correctOption.classList.add('border-emerald-500', 'bg-emerald-50');
+                }
+                SoundManager.playWrong();
 
-        const count = 3;
-        const punishments = DataManager.getPunishments();
+                setTimeout(() => {
+                    this.handleQuizWrong();
+                }, 1200);
+            }
+        },
 
-        if (punishments.length === 0) {
-            this.toast('No punishments configured!');
-            this.finishTurn();
-            return;
-        }
+        startPunishmentPhase() {
+            // Explicitly hide question elements
+            const qContainer = document.getElementById('question-cards-container');
+            const qText = document.getElementById('question-text');
+            const mcq = document.getElementById('mcq-answer-container');
+            const inputBtns = document.getElementById('active-question-display');
 
-        for (let i = 0; i < count; i++) {
-            const card = document.createElement('div');
-            card.className = 'game-card';
-            const p = punishments[Math.floor(Math.random() * punishments.length)];
+            if (qContainer) qContainer.classList.add('hidden');
+            if (qText) qText.classList.add('hidden');
+            if (mcq) mcq.classList.add('hidden');
+            if (inputBtns) inputBtns.classList.add('hidden');
 
-            card.innerHTML = `
+            this.dom.quiz.phase1.classList.add('hidden');
+            this.dom.quiz.phase2.classList.remove('hidden');
+
+            const container = this.dom.quiz.punishmentContainer;
+            container.innerHTML = '';
+            // Add horizontal flex layout - NO WRAP to keep all 3 cards in one row
+            container.className = 'flex flex-row justify-center items-center gap-4 md:gap-6';
+
+            // Hide result display and action button
+            const resultDisplay = document.getElementById('punishment-result-display');
+            if (resultDisplay) resultDisplay.classList.add('hidden');
+            this.dom.quiz.punishmentAction.classList.add('hidden');
+
+            const count = 3;
+            const punishments = DataManager.getPunishments();
+
+            if (punishments.length === 0) {
+                this.toast('No punishments configured!');
+                this.finishTurn();
+                return;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                const p = punishments[Math.floor(Math.random() * punishments.length)];
+
+                card.innerHTML = `
                 <div class="game-card-inner">
                     <div class="game-card-front" style="background:#ef4444"><svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
                     <div class="game-card-back text-red-500 text-4xl">!</div>
                 </div>
             `;
-            card.onclick = () => {
-                if (card.classList.contains('flipped')) return;
-                SoundManager.playFlip();
-                card.classList.add('flipped');
-                setTimeout(() => {
-                    this.revealPunishment(p);
-                }, 600);
-            };
-            container.appendChild(card);
-        }
-    },
-
-    revealPunishment(p) {
-        SoundManager.playPunishment();
-
-        // Hide flip cards, show result display
-        this.dom.quiz.punishmentContainer.classList.add('hidden');
-        const resultDisplay = document.getElementById('punishment-result-display');
-        if (resultDisplay) resultDisplay.classList.remove('hidden');
-
-        this.dom.quiz.punishmentAction.classList.remove('hidden');
-
-        const count = Math.floor(Math.random() * (p.max - p.min + 1)) + p.min;
-
-        // Set punishment name
-        if (this.dom.quiz.punishmentName) {
-            this.dom.quiz.punishmentName.textContent = p.name;
-        }
-        // Fallback direct access
-        const nameEl = document.getElementById('punishment-name-display');
-        if (nameEl) nameEl.textContent = p.name;
-
-        // Set punishment count
-        if (this.dom.quiz.punishmentCount) {
-            this.dom.quiz.punishmentCount.textContent = count;
-        }
-        // Fallback direct access
-        const countEl = document.getElementById('punishment-count-display');
-        if (countEl) countEl.textContent = count;
-
-        this.pendingPunishment = { name: p.name, count };
-    },
-
-    finishTurn() {
-        if (this.pendingPunishment) {
-            DataManager.addPunishmentToStudent(
-                this.currentStudentId,
-                this.pendingPunishment.name,
-                this.pendingPunishment.count,
-                this.currentQuestionText,
-                this.selectedSetId
-            );
-            this.pendingPunishment = null;
-        }
-        this.renderClassDetail(this.currentClassId);
-    },
-
-    confirmExitQuiz() {
-        this.showConfirm({
-            title: 'Exit Quiz?',
-            message: 'Are you sure you want to exit this quiz session?',
-            confirmText: 'Yes, Exit',
-            confirmColor: 'gradient-danger',
-            icon: 'warning',
-            onConfirm: () => {
-                SoundManager.playButton();
-                this.renderClassDetail(this.currentClassId);
+                card.onclick = () => {
+                    if (card.classList.contains('flipped')) return;
+                    SoundManager.playFlip();
+                    card.classList.add('flipped');
+                    setTimeout(() => {
+                        this.revealPunishment(p);
+                    }, 600);
+                };
+                container.appendChild(card);
             }
-        });
-    },
+        },
 
-    renderProfile(studentId) {
-        const s = DataManager.getStudent(studentId);
-        this.showView('profile');
-        document.getElementById('profile-name').innerText = s.name;
+        revealPunishment(p) {
+            SoundManager.playPunishment();
 
-        const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E";
-        document.getElementById('profile-photo').src = s.photo || placeholder;
+            // Hide flip cards, show result display
+            this.dom.quiz.punishmentContainer.classList.add('hidden');
+            const resultDisplay = document.getElementById('punishment-result-display');
+            if (resultDisplay) resultDisplay.classList.remove('hidden');
 
-        document.getElementById('profile-total-punishments').innerText = s.totalPunishments;
+            this.dom.quiz.punishmentAction.classList.remove('hidden');
 
-        const container = document.getElementById('profile-history-list');
-        container.innerHTML = '';
-        container.className = 'space-y-6';
+            const count = Math.floor(Math.random() * (p.max - p.min + 1)) + p.min;
 
-        // 1. Pending Section
-        const pending = s.history.filter(h => h.status === 'pending');
-        if (pending.length > 0) {
-            const pendingSection = document.createElement('div');
-            pendingSection.innerHTML = `
+            // Set punishment name
+            if (this.dom.quiz.punishmentName) {
+                this.dom.quiz.punishmentName.textContent = p.name;
+            }
+            // Fallback direct access
+            const nameEl = document.getElementById('punishment-name-display');
+            if (nameEl) nameEl.textContent = p.name;
+
+            // Set punishment count
+            if (this.dom.quiz.punishmentCount) {
+                this.dom.quiz.punishmentCount.textContent = count;
+            }
+            // Fallback direct access
+            const countEl = document.getElementById('punishment-count-display');
+            if (countEl) countEl.textContent = count;
+
+            this.pendingPunishment = { name: p.name, count };
+        },
+
+        finishTurn() {
+            if (this.pendingPunishment) {
+                DataManager.addPunishmentToStudent(
+                    this.currentStudentId,
+                    this.pendingPunishment.name,
+                    this.pendingPunishment.count,
+                    this.currentQuestionText,
+                    this.selectedSetId
+                );
+                this.pendingPunishment = null;
+            }
+            this.renderClassDetail(this.currentClassId);
+        },
+
+        confirmExitQuiz() {
+            this.showConfirm({
+                title: 'Exit Quiz?',
+                message: 'Are you sure you want to exit this quiz session?',
+                confirmText: 'Yes, Exit',
+                confirmColor: 'gradient-danger',
+                icon: 'warning',
+                onConfirm: () => {
+                    SoundManager.playButton();
+                    this.renderClassDetail(this.currentClassId);
+                }
+            });
+        },
+
+        renderProfile(studentId) {
+            const s = DataManager.getStudent(studentId);
+            this.showView('profile');
+            document.getElementById('profile-name').innerText = s.name;
+
+            const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E";
+            document.getElementById('profile-photo').src = s.photo || placeholder;
+
+            document.getElementById('profile-total-punishments').innerText = s.totalPunishments;
+
+            const container = document.getElementById('profile-history-list');
+            container.innerHTML = '';
+            container.className = 'space-y-6';
+
+            // 1. Pending Section
+            const pending = s.history.filter(h => h.status === 'pending');
+            if (pending.length > 0) {
+                const pendingSection = document.createElement('div');
+                pendingSection.innerHTML = `
                 <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Pending Punishments
                 </h3>
             `;
-            const pendingList = document.createElement('ul');
-            pendingList.className = 'space-y-4';
+                const pendingList = document.createElement('ul');
+                pendingList.className = 'space-y-4';
 
-            pending.forEach(h => {
-                const li = document.createElement('li');
-                li.className = 'bg-red-50/50 p-4 rounded-xl border border-red-100 flex flex-col gap-3 shadow-sm';
-                li.innerHTML = `
+                pending.forEach(h => {
+                    const li = document.createElement('li');
+                    li.className = 'bg-red-50/50 p-4 rounded-xl border border-red-100 flex flex-col gap-3 shadow-sm';
+                    li.innerHTML = `
                     <div class="flex justify-between items-start">
                         <h4 class="font-bold text-slate-800 text-lg">${h.name}</h4>
                         <div class="bg-white text-red-600 px-3 py-1 rounded-lg font-bold text-xl border border-red-100 shadow-sm">
@@ -1594,49 +1651,49 @@ const App = {
                     </button>
                     <div class="text-xs text-slate-400 text-center">${new Date(h.date).toLocaleDateString()}</div>
                 `;
-                pendingList.appendChild(li);
-            });
-            pendingSection.appendChild(pendingList);
-            container.appendChild(pendingSection);
-        }
-
-        // 2. Activity Log Section
-        const logSection = document.createElement('div');
-        logSection.innerHTML = `<h3 class="text-lg font-bold text-slate-800 mb-3">Activity Log</h3>`;
-        const logList = document.createElement('ul');
-        logList.className = 'space-y-3';
-
-        s.history.forEach((h, idx) => {
-            const type = h.type || 'punishment';
-            const isCorrect = type === 'correct';
-            const isPending = h.status === 'pending';
-            const num = s.history.length - idx;
-
-            const li = document.createElement('li');
-
-            let borderClass = 'border-slate-100';
-            let bgClass = 'bg-white';
-
-            if (isCorrect) {
-                borderClass = 'border-emerald-100';
-                bgClass = 'bg-emerald-50/30';
-            } else if (isPending) {
-                borderClass = 'border-orange-100'; // distinct from pending action card
-                bgClass = 'bg-orange-50/10';
+                    pendingList.appendChild(li);
+                });
+                pendingSection.appendChild(pendingList);
+                container.appendChild(pendingSection);
             }
 
-            li.className = `${bgClass} p-4 rounded-xl border ${borderClass} flex flex-col gap-2`;
+            // 2. Activity Log Section
+            const logSection = document.createElement('div');
+            logSection.innerHTML = `<h3 class="text-lg font-bold text-slate-800 mb-3">Activity Log</h3>`;
+            const logList = document.createElement('ul');
+            logList.className = 'space-y-3';
 
-            let statusBadge = '';
-            if (isCorrect) {
-                statusBadge = `<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-xs font-bold uppercase">Safe</span>`;
-            } else if (isPending) {
-                statusBadge = `<span class="bg-orange-100 text-orange-700 border border-orange-200 px-2 py-0.5 rounded text-xs font-bold uppercase">Pending</span>`;
-            } else {
-                statusBadge = `<span class="bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded text-xs font-bold uppercase">Done</span>`;
-            }
+            s.history.forEach((h, idx) => {
+                const type = h.type || 'punishment';
+                const isCorrect = type === 'correct';
+                const isPending = h.status === 'pending';
+                const num = s.history.length - idx;
 
-            li.innerHTML = `
+                const li = document.createElement('li');
+
+                let borderClass = 'border-slate-100';
+                let bgClass = 'bg-white';
+
+                if (isCorrect) {
+                    borderClass = 'border-emerald-100';
+                    bgClass = 'bg-emerald-50/30';
+                } else if (isPending) {
+                    borderClass = 'border-orange-100'; // distinct from pending action card
+                    bgClass = 'bg-orange-50/10';
+                }
+
+                li.className = `${bgClass} p-4 rounded-xl border ${borderClass} flex flex-col gap-2`;
+
+                let statusBadge = '';
+                if (isCorrect) {
+                    statusBadge = `<span class="bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-xs font-bold uppercase">Safe</span>`;
+                } else if (isPending) {
+                    statusBadge = `<span class="bg-orange-100 text-orange-700 border border-orange-200 px-2 py-0.5 rounded text-xs font-bold uppercase">Pending</span>`;
+                } else {
+                    statusBadge = `<span class="bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded text-xs font-bold uppercase">Done</span>`;
+                }
+
+                li.innerHTML = `
                 <div class="flex justify-between items-start">
                     <div class="flex gap-2 items-center">
                         <span class="text-xs font-bold text-slate-300">#${num}</span>
@@ -1645,150 +1702,154 @@ const App = {
                     ${statusBadge}
                 </div>
                 ${!isCorrect ?
-                    `<div class="flex justify-end mb-1"><span class="text-xs font-bold mr-1">Count:</span> <span class="font-mono font-bold ${isPending ? 'text-red-500' : 'text-slate-600'}">${h.count}</span></div>`
-                    : ''
-                }
+                        `<div class="flex justify-end mb-1"><span class="text-xs font-bold mr-1">Count:</span> <span class="font-mono font-bold ${isPending ? 'text-red-500' : 'text-slate-600'}">${h.count}</span></div>`
+                        : ''
+                    }
                 <div class="text-sm text-slate-500 italic pl-2 border-l-2 ${isCorrect ? 'border-emerald-200' : 'border-slate-200'}">
                     "${h.question || 'No question recorded'}"
                 </div>
                 <div class="text-xs text-slate-300 text-right mt-1">${new Date(h.date).toLocaleDateString()}</div>
            `;
-            logList.appendChild(li);
-        });
-
-        logSection.appendChild(logList);
-        container.appendChild(logSection);
-    },
-
-    completePunishment(studentId, historyId) {
-        // Store for confirmation
-        this.pendingCompletion = { studentId, historyId };
-
-        // Get punishment details for display
-        const student = DataManager.getStudent(studentId);
-        const punishment = student.history.find(h => h.id === historyId);
-
-        // Show modal with punishment name
-        document.getElementById('confirm-punishment-name').textContent = `${punishment.name} (${punishment.count} times)`;
-        document.getElementById('confirm-modal').classList.remove('hidden');
-    },
-
-    closeConfirmModal() {
-        document.getElementById('confirm-modal').classList.add('hidden');
-        this.pendingCompletion = null;
-    },
-
-    confirmCompletePunishment() {
-        if (this.pendingCompletion) {
-            DataManager.markPunishmentComplete(this.pendingCompletion.studentId, this.pendingCompletion.historyId);
-            this.closeConfirmModal();
-            this.toast('✅ Punishment Completed! Great job!');
-            this.renderProfile(this.pendingCompletion.studentId);
-        }
-    },
-
-    showGlobalHistory() {
-        // Get all students from all classes
-        const classes = DataManager.getClasses();
-        const allStudents = [];
-
-        classes.forEach(cls => {
-            const students = DataManager.getStudents(cls.id);
-            students.forEach(s => {
-                allStudents.push({ ...s, className: cls.name });
+                logList.appendChild(li);
             });
-        });
 
-        if (allStudents.length === 0) {
-            this.toast('No students found');
-            return;
-        }
+            logSection.appendChild(logList);
+            container.appendChild(logSection);
+        },
 
-        // Show student selector in history modal
-        this.historyStudentId = null;
-        const modal = document.getElementById('modal-student-history');
-        modal.classList.remove('hidden');
+        completePunishment(studentId, historyId) {
+            // Store for confirmation
+            this.pendingCompletion = { studentId, historyId };
 
-        document.getElementById('history-modal-title').textContent = 'Select Student';
-        document.getElementById('history-filter-start').value = '';
-        document.getElementById('history-filter-end').value = '';
+            // Get punishment details for display
+            const student = DataManager.getStudent(studentId);
+            const punishment = student.history.find(h => h.id === historyId);
 
-        // Hide date filters initially
-        const filterSection = document.getElementById('history-filter-start').parentElement.parentElement;
-        filterSection.classList.add('hidden');
+            // Show modal with punishment name
+            document.getElementById('confirm-punishment-name').textContent = `${punishment.name} (${punishment.count} times)`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        },
 
-        const listContainer = document.getElementById('admin-history-list');
-        listContainer.innerHTML = '';
+        closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            this.pendingCompletion = null;
+        },
 
-        // Create student selection grid
-        const selectionGrid = document.createElement('div');
-        selectionGrid.className = 'grid grid-cols-2 md:grid-cols-3 gap-4 p-2';
+        confirmCompletePunishment() {
+            if (this.pendingCompletion) {
+                DataManager.markPunishmentComplete(this.pendingCompletion.studentId, this.pendingCompletion.historyId);
+                this.closeConfirmModal();
+                this.toast('✅ Punishment Completed! Great job!');
+                this.renderProfile(this.pendingCompletion.studentId);
+            }
+        },
 
-        allStudents.forEach((student, idx) => {
-            const card = document.createElement('div');
-            card.className = 'glass-effect rounded-2xl p-4 border-2 border-white shadow-md hover:shadow-xl cursor-pointer transition-all text-center group active:scale-95 animate-float-in';
-            card.style.animationDelay = `${idx * 30}ms`;
+        showGlobalHistory() {
+            console.log('📜 App: Showing Global History (Activity)');
+            // Get all students from all classes
+            const classes = DataManager.getClasses();
+            const allStudents = [];
 
-            const pendingCount = student.history ? student.history.filter(h => h.status === 'pending').length : 0;
+            classes.forEach(cls => {
+                const students = DataManager.getStudents(cls.id);
+                students.forEach(s => {
+                    allStudents.push({ ...s, className: cls.name });
+                });
+            });
 
-            card.innerHTML = `
+            if (allStudents.length === 0) {
+                this.toast('No students found. Add students first!');
+                return;
+            }
+
+            // Show modal
+            this.historyStudentId = null;
+            const modal = document.getElementById('modal-student-history');
+            modal.classList.remove('hidden');
+
+            const titleEl = document.getElementById('history-modal-title');
+            titleEl.textContent = 'Select Student for Activity';
+
+            // Hide date filters initially
+            const filterSection = document.getElementById('history-filter-start').parentElement.parentElement;
+            filterSection.classList.add('hidden');
+
+            const listContainer = document.getElementById('admin-history-list');
+            listContainer.innerHTML = '';
+
+            // Create student selection grid
+            const selectionGrid = document.createElement('div');
+            selectionGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-4 p-2 overflow-y-auto max-h-[60vh] custom-scrollbar';
+
+            allStudents.forEach((student, idx) => {
+                const card = document.createElement('div');
+                card.className = 'glass-effect rounded-2xl p-4 border-2 border-white shadow-md hover:shadow-xl cursor-pointer transition-all text-center group active:scale-95 animate-float-in';
+                card.style.animationDelay = `${idx * 20}ms`;
+
+                const pendingCount = (student.history || []).filter(h => h.status === 'pending').length;
+
+                card.innerHTML = `
                 <div class="relative w-16 h-16 mx-auto mb-3">
                     <img src="${student.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E"}" 
                         class="w-full h-full rounded-xl object-cover border-2 border-white group-hover:scale-110 transition-transform shadow-md">
                     ${pendingCount > 0 ? `
-                        <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full gradient-danger flex items-center justify-center text-white text-xs font-black shadow-lg">
+                        <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full gradient-danger flex items-center justify-center text-white text-[10px] font-black shadow-lg">
                             ${pendingCount}
                         </div>
                     ` : ''}
                 </div>
                 <h3 class="font-bold text-slate-800 text-sm mb-1 truncate group-hover:text-primary-600 transition-colors">${student.name}</h3>
-                <p class="text-xs text-slate-500 font-semibold">Class ${student.className}</p>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Class ${student.className}</p>
             `;
 
-            card.onclick = () => {
-                SoundManager.playButton();
-                // Show date filters
-                filterSection.classList.remove('hidden');
-                this.showHistory(student.id);
-            };
+                card.onclick = () => {
+                    SoundManager.playButton();
+                    this.showHistory(student.id);
+                };
 
-            selectionGrid.appendChild(card);
-        });
+                selectionGrid.appendChild(card);
+            });
 
-        listContainer.appendChild(selectionGrid);
-    },
+            listContainer.appendChild(selectionGrid);
+        },
 
-    showHistory(studentId) {
-        this.historyStudentId = studentId;
-        document.getElementById('history-filter-start').value = '';
-        document.getElementById('history-filter-end').value = '';
-        this.filterHistory();
-    },
+        showHistory(studentId) {
+            this.historyStudentId = studentId;
+            document.getElementById('modal-student-history').classList.remove('hidden');
 
-    renderAdmin() {
-        this.showView('admin');
-        this.renderAdminClassList();
-        this.renderAdminSetList();
-        this.renderAdminPunishmentList();
-        this.renderAdminClassOptions();
-    },
+            // Show date filters
+            const filterSection = document.getElementById('history-filter-start').parentElement.parentElement;
+            filterSection.classList.remove('hidden');
 
-    handleAdminAddClass() {
-        const input = document.getElementById('input-class-name');
-        if (!input.value) return;
-        DataManager.addClass(input.value);
-        input.value = '';
-        this.renderAdminClassList();
-        this.renderAdminClassOptions();
-    },
+            document.getElementById('history-filter-start').value = '';
+            document.getElementById('history-filter-end').value = '';
+            this.filterHistory();
+        },
 
-    renderAdminClassList() {
-        const ul = this.dom.admin.classList;
-        ul.innerHTML = '';
-        DataManager.getClasses().forEach(c => {
-            const li = document.createElement('li');
-            li.className = 'flex justify-between items-center bg-white p-5 rounded-2xl border-2 border-slate-100 shadow-sm hover:border-primary-100 transition-all group';
-            li.innerHTML = `
+        renderAdmin() {
+            this.showView('admin');
+            this.renderAdminClassList();
+            this.renderAdminSetList();
+            this.renderAdminPunishmentList();
+            this.renderAdminClassOptions();
+        },
+
+        handleAdminAddClass() {
+            const input = document.getElementById('input-class-name');
+            if (!input.value) return;
+            DataManager.addClass(input.value);
+            input.value = '';
+            this.renderAdminClassList();
+            this.renderAdminClassOptions();
+        },
+
+        renderAdminClassList() {
+            const ul = this.dom.admin.classList;
+            ul.innerHTML = '';
+            DataManager.getClasses().forEach(c => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-white p-5 rounded-2xl border-2 border-slate-100 shadow-sm hover:border-primary-100 transition-all group';
+                li.innerHTML = `
                 <div class="flex-1">
                     <span id="class-name-${c.id}" class="font-black text-slate-700 text-lg">${c.name}</span>
                     <input id="edit-class-${c.id}" type="number" class="hidden w-full p-2 border-2 border-primary-400 rounded-lg font-bold text-slate-700" value="${c.name}">
@@ -1805,103 +1866,103 @@ const App = {
                     </button>
                 </div>
             `;
-            ul.appendChild(li);
-        });
-    },
+                ul.appendChild(li);
+            });
+        },
 
-    editClassInline(id) {
-        document.getElementById(`class-name-${id}`).classList.add('hidden');
-        document.getElementById(`edit-class-${id}`).classList.remove('hidden');
-        document.getElementById(`btn-edit-class-${id}`).classList.add('hidden');
-        document.getElementById(`btn-save-class-${id}`).classList.remove('hidden');
-        document.getElementById(`edit-class-${id}`).focus();
-    },
+        editClassInline(id) {
+            document.getElementById(`class-name-${id}`).classList.add('hidden');
+            document.getElementById(`edit-class-${id}`).classList.remove('hidden');
+            document.getElementById(`btn-edit-class-${id}`).classList.add('hidden');
+            document.getElementById(`btn-save-class-${id}`).classList.remove('hidden');
+            document.getElementById(`edit-class-${id}`).focus();
+        },
 
-    saveClassInline(id) {
-        const input = document.getElementById(`edit-class-${id}`);
-        const newName = input.value;
-        if (!newName) return;
-        DataManager.updateClass(id, newName);
-        this.renderAdminClassList();
-        this.renderAdminClassOptions();
-        this.renderHome();
-        this.toast('Class Updated');
-    },
-
-    deleteClass(id) {
-        const cls = DataManager.getClasses().find(c => c.id === id);
-        this.confirmDelete('Class', cls.name, () => {
-            DataManager.deleteClass(id);
+        saveClassInline(id) {
+            const input = document.getElementById(`edit-class-${id}`);
+            const newName = input.value;
+            if (!newName) return;
+            DataManager.updateClass(id, newName);
             this.renderAdminClassList();
             this.renderAdminClassOptions();
             this.renderHome();
-            this.toast('Class Deleted');
-        });
-    },
+            this.toast('Class Updated');
+        },
 
-    renderAdminClassOptions() {
-        const select = this.dom.admin.classSelect;
-        const currentVal = select.value;
-        select.innerHTML = '';
-        const classes = DataManager.getClasses();
-        classes.forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = c.id;
-            opt.textContent = c.name;
-            select.appendChild(opt);
-        });
-        if (currentVal && classes.find(c => c.id === currentVal)) {
-            select.value = currentVal;
-        } else if (classes.length > 0) {
-            select.value = classes[0].id;
-        }
+        deleteClass(id) {
+            const cls = DataManager.getClasses().find(c => c.id === id);
+            this.confirmDelete('Class', cls.name, () => {
+                DataManager.deleteClass(id);
+                this.renderAdminClassList();
+                this.renderAdminClassOptions();
+                this.renderHome();
+                this.toast('Class Deleted');
+            });
+        },
 
-        this.renderAdminStudentList();
-    },
+        renderAdminClassOptions() {
+            const select = this.dom.admin.classSelect;
+            const currentVal = select.value;
+            select.innerHTML = '';
+            const classes = DataManager.getClasses();
+            classes.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.name;
+                select.appendChild(opt);
+            });
+            if (currentVal && classes.find(c => c.id === currentVal)) {
+                select.value = currentVal;
+            } else if (classes.length > 0) {
+                select.value = classes[0].id;
+            }
 
-    handleAdminAddStudent() {
-        const nameInput = document.getElementById('input-student-name');
-        const classSelect = document.getElementById('admin-select-class');
-        const photoInput = document.getElementById('input-student-photo');
-
-        if (!nameInput.value || !classSelect.value) {
-            this.toast('Please select a class and enter a name');
-            return;
-        }
-
-        let photoReader = new FileReader();
-        let photoData = null;
-
-        const save = () => {
-            DataManager.addStudent(classSelect.value, nameInput.value, photoData);
-            nameInput.value = '';
-            photoInput.value = '';
-            document.getElementById('file-name-display').textContent = 'No file chosen';
             this.renderAdminStudentList();
-            this.toast('Student Added');
-        };
+        },
 
-        if (photoInput.files && photoInput.files[0]) {
-            photoReader.onload = (e) => {
-                photoData = e.target.result;
-                save();
+        handleAdminAddStudent() {
+            const nameInput = document.getElementById('input-student-name');
+            const classSelect = document.getElementById('admin-select-class');
+            const photoInput = document.getElementById('input-student-photo');
+
+            if (!nameInput.value || !classSelect.value) {
+                this.toast('Please select a class and enter a name');
+                return;
+            }
+
+            let photoReader = new FileReader();
+            let photoData = null;
+
+            const save = () => {
+                DataManager.addStudent(classSelect.value, nameInput.value, photoData);
+                nameInput.value = '';
+                photoInput.value = '';
+                document.getElementById('file-name-display').textContent = 'No file chosen';
+                this.renderAdminStudentList();
+                this.toast('Student Added');
             };
-            photoReader.readAsDataURL(photoInput.files[0]);
-        } else {
-            save();
-        }
-    },
 
-    renderAdminStudentList() {
-        const ul = this.dom.admin.studentList;
-        ul.innerHTML = '';
-        const classId = this.dom.admin.classSelect.value;
-        if (!classId) return;
+            if (photoInput.files && photoInput.files[0]) {
+                photoReader.onload = (e) => {
+                    photoData = e.target.result;
+                    save();
+                };
+                photoReader.readAsDataURL(photoInput.files[0]);
+            } else {
+                save();
+            }
+        },
 
-        DataManager.getStudents(classId).forEach(s => {
-            const li = document.createElement('li');
-            li.className = 'flex justify-between items-center bg-white p-4 rounded-2xl border-2 border-slate-50 shadow-sm hover:border-primary-100 transition-all group mb-2';
-            li.innerHTML = `
+        renderAdminStudentList() {
+            const ul = this.dom.admin.studentList;
+            ul.innerHTML = '';
+            const classId = this.dom.admin.classSelect.value;
+            if (!classId) return;
+
+            DataManager.getStudents(classId).forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-white p-4 rounded-2xl border-2 border-slate-50 shadow-sm hover:border-primary-100 transition-all group mb-2';
+                li.innerHTML = `
                 <div class="flex items-center gap-4 flex-1 cursor-pointer" onclick="App.showHistory('${s.id}')">
                     <img src="${s.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E"}" 
                          class="w-12 h-12 rounded-xl object-cover bg-slate-50 border-2 border-white shadow-sm group-hover:scale-105 transition-transform">
@@ -1916,157 +1977,128 @@ const App = {
                     </button>
                 </div>
             `;
-            ul.appendChild(li);
-        });
-    },
-
-    showGlobalHistory() {
-        // Get all students from all classes
-        const classes = DataManager.getClasses();
-        const allStudents = [];
-
-        classes.forEach(cls => {
-            const students = DataManager.getStudents(cls.id);
-            students.forEach(s => {
-                allStudents.push({ ...s, className: cls.name });
+                ul.appendChild(li);
             });
-        });
+        },
 
-        if (allStudents.length === 0) {
-            this.toast('No students found');
-            return;
-        }
+        editStudent(id) {
+            const s = DataManager.getStudent(id);
+            if (!s) return;
+            this.editingStudentId = id;
 
-        // Show the first student by default or let user select
-        if (allStudents.length === 1) {
-            this.showHistory(allStudents[0].id);
-        } else {
-            // Show student selector in history modal
-            this.historyStudentId = allStudents[0].id;
-            document.getElementById('modal-student-history').classList.remove('hidden');
-            document.getElementById('history-filter-start').value = '';
-            document.getElementById('history-filter-end').value = '';
-            this.filterHistory();
-        }
-    },
+            const modal = document.getElementById('modal-edit-student');
+            const nameInput = document.getElementById('input-edit-student-name');
+            const classSelect = document.getElementById('select-edit-student-class');
+            const photoPreview = document.getElementById('edit-student-photo-preview');
 
-    showHistory(studentId) {
-        this.historyStudentId = studentId;
-        document.getElementById('modal-student-history').classList.remove('hidden');
-        document.getElementById('history-filter-start').value = '';
-        document.getElementById('history-filter-end').value = '';
-        this.filterHistory();
-    },
+            nameInput.value = s.name;
+            photoPreview.src = s.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E";
 
-    editStudent(id) {
-        const s = DataManager.getStudent(id);
-        if (!s) return;
-        this.editingStudentId = id;
+            // Populate class select
+            classSelect.innerHTML = '';
+            DataManager.getClasses().forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = 'Class ' + c.name;
+                classSelect.appendChild(opt);
+            });
+            classSelect.value = s.classId;
 
-        const modal = document.getElementById('modal-edit-student');
-        const nameInput = document.getElementById('input-edit-student-name');
-        const classSelect = document.getElementById('select-edit-student-class');
-        const photoPreview = document.getElementById('edit-student-photo-preview');
+            this.editPhotoData = s.photo;
+            modal.classList.remove('hidden');
+        },
 
-        nameInput.value = s.name;
-        photoPreview.src = s.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E";
+        handleEditPhotoPreview(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                this.editPhotoData = event.target.result;
+                document.getElementById('edit-student-photo-preview').src = this.editPhotoData;
+            };
+            reader.readAsDataURL(file);
+        },
 
-        // Populate class select
-        classSelect.innerHTML = '';
-        DataManager.getClasses().forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = c.id;
-            opt.textContent = 'Class ' + c.name;
-            classSelect.appendChild(opt);
-        });
-        classSelect.value = s.classId;
+        saveUpdatedStudent() {
+            const name = document.getElementById('input-edit-student-name').value;
+            const classId = document.getElementById('select-edit-student-class').value;
 
-        this.editPhotoData = s.photo;
-        modal.classList.remove('hidden');
-    },
+            if (!name) {
+                this.toast('Name cannot be empty');
+                return;
+            }
 
-    handleEditPhotoPreview(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            this.editPhotoData = event.target.result;
-            document.getElementById('edit-student-photo-preview').src = this.editPhotoData;
-        };
-        reader.readAsDataURL(file);
-    },
+            DataManager.updateStudent(this.editingStudentId, {
+                name: name,
+                classId: classId,
+                photo: this.editPhotoData
+            });
 
-    saveUpdatedStudent() {
-        const name = document.getElementById('input-edit-student-name').value;
-        const classId = document.getElementById('select-edit-student-class').value;
-
-        if (!name) {
-            this.toast('Name cannot be empty');
-            return;
-        }
-
-        DataManager.updateStudent(this.editingStudentId, {
-            name: name,
-            classId: classId,
-            photo: this.editPhotoData
-        });
-
-        this.closeEditStudentModal();
-        this.renderAdminStudentList();
-        this.renderHome();
-        this.toast('Student Updated Successfully');
-    },
-
-    closeEditStudentModal() {
-        document.getElementById('modal-edit-student').classList.add('hidden');
-        this.editingStudentId = null;
-        this.editPhotoData = null;
-    },
-
-    deleteStudent(id) {
-        const s = DataManager.getStudent(id);
-        if (!s) return;
-        this.confirmDelete('Student', s.name, () => {
-            DataManager.deleteStudent(id);
+            this.closeEditStudentModal();
             this.renderAdminStudentList();
             this.renderHome();
-            this.toast('Student Deleted');
-        });
-    },
-    filterHistoryToday() {
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('history-filter-start').value = today;
-        document.getElementById('history-filter-end').value = today;
-        this.filterHistory();
-    },
+            this.toast('Student Updated Successfully');
+        },
 
-    filterHistory() {
-        if (!this.historyStudentId) return;
-        const s = DataManager.getStudent(this.historyStudentId);
-        document.getElementById('history-modal-title').textContent = `${s.name}'s Activity`;
+        closeEditStudentModal() {
+            document.getElementById('modal-edit-student').classList.add('hidden');
+            this.editingStudentId = null;
+            this.editPhotoData = null;
+        },
 
-        const start = document.getElementById('history-filter-start').valueAsDate;
-        const end = document.getElementById('history-filter-end').valueAsDate;
-        if (end) end.setHours(23, 59, 59, 999);
+        deleteStudent(id) {
+            const s = DataManager.getStudent(id);
+            if (!s) return;
+            this.confirmDelete('Student', s.name, () => {
+                DataManager.deleteStudent(id);
+                this.renderAdminStudentList();
+                this.renderHome();
+                this.toast('Student Deleted');
+            });
+        },
+        filterHistoryToday() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('history-filter-start').value = today;
+            document.getElementById('history-filter-end').value = today;
+            this.filterHistory();
+        },
 
-        const listContainer = document.getElementById('admin-history-list');
-        listContainer.innerHTML = '';
+        filterHistory() {
+            if (!this.historyStudentId) return;
+            const s = DataManager.getStudent(this.historyStudentId);
 
-        let displayHistory = s.history.map((item, index) => ({ ...item, originalIndex: s.history.length - index }));
+            // Set title with "Change" button
+            document.getElementById('history-modal-title').innerHTML = `
+                <div class="flex items-center gap-3">
+                    <button onclick="App.showGlobalHistory()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-white hover:text-primary-600 transition-all shadow-sm">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <span>${s.name}'s Activity</span>
+                </div>
+            `;
 
-        if (start) displayHistory = displayHistory.filter(h => new Date(h.date) >= start);
-        if (end) displayHistory = displayHistory.filter(h => new Date(h.date) <= end);
+            const start = document.getElementById('history-filter-start').valueAsDate;
+            const end = document.getElementById('history-filter-end').valueAsDate;
+            if (end) end.setHours(23, 59, 59, 999);
 
-        // Calculate statistics
-        const correctCount = displayHistory.filter(h => h.type === 'correct').length;
-        const punishmentCount = displayHistory.filter(h => h.type === 'punishment').length;
-        const pendingCount = displayHistory.filter(h => h.status === 'pending').length;
-        const completedCount = punishmentCount - pendingCount;
+            const listContainer = document.getElementById('admin-history-list');
+            listContainer.innerHTML = '';
 
-        // Show statistics summary
-        const statsDiv = document.createElement('div');
-        statsDiv.className = 'grid grid-cols-2 gap-3 mb-6';
-        statsDiv.innerHTML = `
+            let displayHistory = s.history.map((item, index) => ({ ...item, originalIndex: s.history.length - index }));
+
+            if (start) displayHistory = displayHistory.filter(h => new Date(h.date) >= start);
+            if (end) displayHistory = displayHistory.filter(h => new Date(h.date) <= end);
+
+            // Calculate statistics
+            const correctCount = displayHistory.filter(h => h.type === 'correct').length;
+            const punishmentCount = displayHistory.filter(h => h.type === 'punishment').length;
+            const pendingCount = displayHistory.filter(h => h.status === 'pending').length;
+            const completedCount = punishmentCount - pendingCount;
+
+            // Show statistics summary
+            const statsDiv = document.createElement('div');
+            statsDiv.className = 'grid grid-cols-2 gap-3 mb-6';
+            statsDiv.innerHTML = `
             <div class="glass-effect p-4 rounded-2xl border-2 border-emerald-100">
                 <div class="flex items-center gap-2 mb-2">
                     <div class="w-8 h-8 rounded-lg gradient-success flex items-center justify-center">
@@ -2099,25 +2131,25 @@ const App = {
                 <div class="text-2xl font-black text-slate-600">${completedCount}</div>
             </div>
         `;
-        listContainer.appendChild(statsDiv);
+            listContainer.appendChild(statsDiv);
 
-        if (displayHistory.length === 0) {
-            listContainer.innerHTML += '<p class="text-center text-slate-400 py-8 font-medium">No records found.</p>';
-            return;
-        }
+            if (displayHistory.length === 0) {
+                listContainer.innerHTML += '<p class="text-center text-slate-400 py-8 font-medium">No records found.</p>';
+                return;
+            }
 
-        // Display history items
-        displayHistory.forEach(h => {
-            const type = h.type || 'punishment';
-            const isCorrect = type === 'correct';
-            const isPending = h.status === 'pending';
+            // Display history items
+            displayHistory.forEach(h => {
+                const type = h.type || 'punishment';
+                const isCorrect = type === 'correct';
+                const isPending = h.status === 'pending';
 
-            const div = document.createElement('div');
+                const div = document.createElement('div');
 
-            if (isCorrect) {
-                // Green styling for correct answers
-                div.className = 'p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-emerald-100/50 border-2 border-emerald-200 hover:border-emerald-300 transition-all shadow-sm';
-                div.innerHTML = `
+                if (isCorrect) {
+                    // Green styling for correct answers
+                    div.className = 'p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-emerald-100/50 border-2 border-emerald-200 hover:border-emerald-300 transition-all shadow-sm';
+                    div.innerHTML = `
                     <div class="flex items-start gap-4">
                         <div class="w-12 h-12 rounded-xl gradient-success flex items-center justify-center flex-shrink-0 shadow-md">
                             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -2140,11 +2172,11 @@ const App = {
                         </div>
                     </div>
                 `;
-            } else {
-                // Red/Orange styling for punishments
-                const punishmentColor = isPending ? 'orange' : 'slate';
-                div.className = `p-5 rounded-2xl bg-gradient-to-r from-${punishmentColor}-50 to-${punishmentColor}-100/30 border-2 border-${punishmentColor}-200 hover:border-${punishmentColor}-300 transition-all shadow-sm`;
-                div.innerHTML = `
+                } else {
+                    // Red/Orange styling for punishments
+                    const punishmentColor = isPending ? 'orange' : 'slate';
+                    div.className = `p-5 rounded-2xl bg-gradient-to-r from-${punishmentColor}-50 to-${punishmentColor}-100/30 border-2 border-${punishmentColor}-200 hover:border-${punishmentColor}-300 transition-all shadow-sm`;
+                    div.innerHTML = `
                     <div class="flex items-start gap-4">
                         <div class="w-12 h-12 rounded-xl ${isPending ? 'gradient-danger' : 'bg-slate-400'} flex items-center justify-center flex-shrink-0 shadow-md">
                             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -2187,61 +2219,61 @@ const App = {
                         </div>
                     </div>
                 `;
-            }
-            listContainer.appendChild(div);
-        });
-    },
+                }
+                listContainer.appendChild(div);
+            });
+        },
 
-    handleAdminAddSet() {
-        const input = document.getElementById('input-set-name');
-        if (!input.value) return;
-        DataManager.addSet(input.value);
-        input.value = '';
-        this.renderAdminSetList();
-    },
+        handleAdminAddSet() {
+            const input = document.getElementById('input-set-name');
+            if (!input.value) return;
+            DataManager.addSet(input.value);
+            input.value = '';
+            this.renderAdminSetList();
+        },
 
-    renderAdminSetList() {
-        const ul = this.dom.admin.setList;
-        ul.innerHTML = '';
-        DataManager.getSets().forEach(s => {
-            const li = document.createElement('li');
-            li.className = 'flex justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100';
+        renderAdminSetList() {
+            const ul = this.dom.admin.setList;
+            ul.innerHTML = '';
+            DataManager.getSets().forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100';
 
-            // Ensure allowRepeat has a proper boolean value (default to true for OFF button)
-            if (s.allowRepeat === undefined || s.allowRepeat === null) {
-                s.allowRepeat = true;
-            }
+                // Ensure allowRepeat has a proper boolean value (default to true for OFF button)
+                if (s.allowRepeat === undefined || s.allowRepeat === null) {
+                    s.allowRepeat = true;
+                }
 
-            // Button shows ACTION, not current state
-            // If repeat is ON, show OFF button (to turn it off)
-            // If repeat is OFF, show ON button (to turn it on)
-            const isRepeatOn = (s.allowRepeat === true);
-            const buttonClass = isRepeatOn
-                ? 'px-4 py-2 bg-white text-slate-700 border-2 border-slate-300'  // Currently ON, show OFF
-                : 'px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-2 border-green-600'; // Currently OFF, show ON
-            const buttonText = isRepeatOn ? '🎯 OFF' : '🔁 ON';  // Reversed!
-            const repeatTooltip = isRepeatOn
-                ? 'Click to turn OFF - students must answer all questions first'
-                : 'Click to turn ON - allow repeated questions';
+                // Button shows ACTION, not current state
+                // If repeat is ON, show OFF button (to turn it off)
+                // If repeat is OFF, show ON button (to turn it on)
+                const isRepeatOn = (s.allowRepeat === true);
+                const buttonClass = isRepeatOn
+                    ? 'px-4 py-2 bg-white text-slate-700 border-2 border-slate-300'  // Currently ON, show OFF
+                    : 'px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-2 border-green-600'; // Currently OFF, show ON
+                const buttonText = isRepeatOn ? '🎯 OFF' : '🔁 ON';  // Reversed!
+                const repeatTooltip = isRepeatOn
+                    ? 'Click to turn OFF - students must answer all questions first'
+                    : 'Click to turn ON - allow repeated questions';
 
-            li.innerHTML = `
+                li.innerHTML = `
                 <span class="font-medium">${s.name} <span class="text-slate-400 text-sm">(${s.questions.length})</span></span> 
                 <div class="flex gap-2 items-center">
                     <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
                         <button 
                             class="px-3 py-1.5 rounded-md text-xs font-black transition-all ${isRepeatOn
-                    ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md'
-                    : 'bg-white text-slate-500'
-                }" 
+                        ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md'
+                        : 'bg-white text-slate-500'
+                    }" 
                             onclick="App.setRepeatState('${s.id}', true)" 
                             title="Turn ON - allow repeated questions">
                             🔁 ON
                         </button>
                         <button 
                             class="px-3 py-1.5 rounded-md text-xs font-black transition-all ${!isRepeatOn
-                    ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-md'
-                    : 'bg-white text-slate-500'
-                }" 
+                        ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-md'
+                        : 'bg-white text-slate-500'
+                    }" 
                             onclick="App.setRepeatState('${s.id}', false)" 
                             title="Turn OFF - no repeats until all answered">
                             🎯 OFF
@@ -2251,180 +2283,186 @@ const App = {
                     <button class="px-3 py-1 bg-red-100 text-red-600 rounded-lg text-sm hover:bg-red-200" onclick="App.deleteSet('${s.id}')">Del</button>
                 </div>
             `;
-            ul.appendChild(li);
-        });
-    },
+                ul.appendChild(li);
+            });
+        },
 
-    toggleSetRepeat(id) {
-        const sets = DataManager.getSets();
-        const set = sets.find(s => s.id === id);
-        if (!set) return;
+        toggleSetRepeat(id) {
+            const sets = DataManager.getSets();
+            const set = sets.find(s => s.id === id);
+            if (!set) return;
 
-        // If undefined, default to true first (OFF button shows)
-        if (set.allowRepeat === undefined || set.allowRepeat === null) {
-            set.allowRepeat = true;
-        }
+            // If undefined, default to true first (OFF button shows)
+            if (set.allowRepeat === undefined || set.allowRepeat === null) {
+                set.allowRepeat = true;
+            }
 
-        // Toggle the value
-        const newState = !set.allowRepeat;
-        DataManager.saveSetRepeat(id, newState);
+            // Toggle the value
+            const newState = !set.allowRepeat;
+            DataManager.saveSetRepeat(id, newState);
 
-        const message = newState
-            ? '🔁 Repeat ON - Questions can repeat'
-            : '🎯 Repeat OFF - No repeats until all answered';
-        this.toast(message);
-        this.renderAdminSetList();
-    },
+            const message = newState
+                ? '🔁 Repeat ON - Questions can repeat'
+                : '🎯 Repeat OFF - No repeats until all answered';
+            this.toast(message);
+            this.renderAdminSetList();
+        },
 
-    setRepeatState(id, state) {
-        DataManager.saveSetRepeat(id, state);
+        setRepeatState(id, state) {
+            DataManager.saveSetRepeat(id, state);
 
-        const message = state
-            ? '🔁 Repeat ON - Questions can repeat'
-            : '🎯 Repeat OFF - No repeats until all answered';
-        this.toast(message);
-        this.renderAdminSetList();
-    },
+            const message = state
+                ? '🔁 Repeat ON - Questions can repeat'
+                : '🎯 Repeat OFF - No repeats until all answered';
+            this.toast(message);
+            this.renderAdminSetList();
+        },
 
-    deleteSet(id) {
-        if (confirm('Delete Set?')) DataManager.deleteSet(id);
-        this.renderAdminSetList();
-        if (this.editingSetId === id) this.dom.admin.questionsEditor.classList.add('hidden');
-    },
+        deleteSet(id) {
+            if (confirm('Delete Set?')) DataManager.deleteSet(id);
+            this.renderAdminSetList();
+            if (this.editingSetId === id) this.dom.admin.questionsEditor.classList.add('hidden');
+        },
 
-    editSet(id) {
-        this.editingSetId = id;
-        const set = DataManager.getSets().find(s => s.id === id);
-        this.showView('setEditor');
-        document.getElementById('editor-set-name').innerText = 'Editing: ' + set.name;
-        this.renderAdminQuestionList();
-    },
+        editSet(id) {
+            this.editingSetId = id;
+            const set = DataManager.getSets().find(s => s.id === id);
+            this.showView('setEditor');
+            document.getElementById('editor-set-name').innerText = 'Editing: ' + set.name;
+            this.renderAdminQuestionList();
+        },
 
-    handleAdminAddQuestion() {
-        const input = document.getElementById('input-question-text');
-        if (!input.value.trim()) {
-            this.toast('Please enter a question');
-            return;
-        }
-
-        const set = DataManager.getSets().find(s => s.id === this.editingSetId);
-        if (!set) return;
-
-        const questionType = document.querySelector('input[name="question-type"]:checked').value;
-
-        let q;
-        if (questionType === 'mcq') {
-            const options = [
-                document.getElementById('option-0').value.trim(),
-                document.getElementById('option-1').value.trim(),
-                document.getElementById('option-2').value.trim(),
-                document.getElementById('option-3').value.trim()
-            ].filter(opt => opt);
-
-            if (options.length < 2) {
-                this.toast('Please fill at least options A and B');
+        handleAdminAddQuestion() {
+            const input = document.getElementById('input-question-text');
+            if (!input.value.trim()) {
+                this.toast('Please enter a question');
                 return;
             }
 
-            const correctOption = document.querySelector('input[name="correct-option"]:checked');
-            if (!correctOption) {
-                this.toast('Please select the correct answer');
-                return;
+            const set = DataManager.getSets().find(s => s.id === this.editingSetId);
+            if (!set) return;
+
+            const questionType = document.querySelector('input[name="question-type"]:checked').value;
+
+            let q;
+            if (questionType === 'mcq') {
+                const options = [
+                    document.getElementById('option-0').value.trim(),
+                    document.getElementById('option-1').value.trim(),
+                    document.getElementById('option-2').value.trim(),
+                    document.getElementById('option-3').value.trim()
+                ].filter(opt => opt);
+
+                if (options.length < 2) {
+                    this.toast('Please fill at least options A and B');
+                    return;
+                }
+
+                const correctOption = document.querySelector('input[name="correct-option"]:checked');
+                if (!correctOption) {
+                    this.toast('Please select the correct answer');
+                    return;
+                }
+
+                const correctIndex = parseInt(correctOption.value);
+                if (correctIndex >= options.length) {
+                    this.toast('Correct answer must be one of the filled options');
+                    return;
+                }
+
+                q = {
+                    text: input.value.trim(),
+                    type: 'mcq',
+                    options: options,
+                    correctIndex: correctIndex
+                };
+            } else {
+                q = {
+                    text: input.value.trim(),
+                    type: 'text'
+                };
             }
 
-            const correctIndex = parseInt(correctOption.value);
-            if (correctIndex >= options.length) {
-                this.toast('Correct answer must be one of the filled options');
-                return;
+            if (this.editingQuestionIndex !== null && this.editingQuestionIndex !== undefined) {
+                // Update existing question
+                set.questions[this.editingQuestionIndex] = q;
+                this.editingQuestionIndex = null;
+                document.getElementById('btn-add-question-text').textContent = 'Add Question';
+                document.getElementById('btn-cancel-edit-question').classList.add('hidden');
+                this.toast('Question updated');
+            } else {
+                // Add new question
+                set.questions.push(q);
+                this.toast('Question added');
             }
 
-            q = {
-                text: input.value.trim(),
-                type: 'mcq',
-                options: options,
-                correctIndex: correctIndex
-            };
-        } else {
-            q = {
-                text: input.value.trim(),
-                type: 'text'
-            };
-        }
+            DataManager.updateSet(set.id, set.questions);
 
-        if (this.editingQuestionIndex !== null && this.editingQuestionIndex !== undefined) {
-            // Update existing question
-            set.questions[this.editingQuestionIndex] = q;
-            this.editingQuestionIndex = null;
-            document.getElementById('btn-add-question-text').textContent = 'Add Question';
-            document.getElementById('btn-cancel-edit-question').classList.add('hidden');
-            this.toast('Question updated');
-        } else {
-            // Add new question
-            set.questions.push(q);
-            this.toast('Question added');
-        }
-
-        DataManager.updateSet(set.id, set.questions);
-
-        // Reset form
-        input.value = '';
-        for (let i = 0; i < 4; i++) {
-            document.getElementById(`option-${i}`).value = '';
-        }
-        document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
-        document.querySelector('input[name="question-type"][value="text"]').click();
-
-        this.renderAdminQuestionList();
-        this.renderAdminSetList();
-    },
-
-    editQuestion(idx) {
-        const set = DataManager.getSets().find(s => s.id === this.editingSetId);
-        if (!set || !set.questions[idx]) return;
-
-        const q = set.questions[idx];
-        this.editingQuestionIndex = idx;
-
-        document.getElementById('btn-add-question-text').textContent = 'Update Question';
-        document.getElementById('btn-cancel-edit-question').classList.remove('hidden');
-        document.getElementById('input-question-text').value = q.text;
-
-        if (q.type === 'mcq') {
-            document.querySelector('input[name="question-type"][value="mcq"]').click();
-            // Populate options
+            // Reset form
+            input.value = '';
             for (let i = 0; i < 4; i++) {
-                const input = document.getElementById(`option-${i}`);
-                if (q.options[i]) input.value = q.options[i];
-                else input.value = '';
+                document.getElementById(`option-${i}`).value = '';
             }
-            // Select correct answer
-            const radio = document.querySelector(`input[name="correct-option"][value="${q.correctIndex}"]`);
-            if (radio) radio.checked = true;
-        } else {
+            document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
             document.querySelector('input[name="question-type"][value="text"]').click();
-        }
 
-        // Scroll to editor input
-        const input = document.getElementById('input-question-text');
-        if (input) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    },
+            this.renderAdminQuestionList();
+            this.renderAdminSetList();
+        },
 
-    renderAdminQuestionList() {
-        const ul = this.dom.admin.questionList;
-        ul.innerHTML = '';
-        const set = DataManager.getSets().find(s => s.id === this.editingSetId);
-        if (!set) return;
+        editQuestion(idx) {
+            const set = DataManager.getSets().find(s => s.id === this.editingSetId);
+            if (!set || !set.questions[idx]) return;
 
-        set.questions.forEach((q, idx) => {
-            const li = document.createElement('li');
-            const isMCQ = q.type === 'mcq';
-            li.className = 'flex justify-between items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-all';
+            const q = set.questions[idx];
+            this.editingQuestionIndex = idx;
 
-            const badge = isMCQ ?
-                '<span class="px-2 py-1 rounded-lg text-xs font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white">🎯 MCQ</span>' :
-                '<span class="px-2 py-1 rounded-lg text-xs font-black bg-slate-200 text-slate-600">📝 TEXT</span>';
+            document.getElementById('btn-add-question-text').textContent = 'Update Question';
+            document.getElementById('btn-cancel-edit-question').classList.remove('hidden');
+            document.getElementById('input-question-text').value = q.text;
 
-            li.innerHTML = `
+            if (q.type === 'mcq') {
+                document.querySelector('input[name="question-type"][value="mcq"]').click();
+                // Populate options
+                for (let i = 0; i < 4; i++) {
+                    const input = document.getElementById(`option-${i}`);
+                    if (q.options[i]) input.value = q.options[i];
+                    else input.value = '';
+                }
+                // Select correct answer
+                const radio = document.querySelector(`input[name="correct-option"][value="${q.correctIndex}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                document.querySelector('input[name="question-type"][value="text"]').click();
+            }
+
+            // Scroll to editor input
+            const input = document.getElementById('input-question-text');
+            if (input) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        },
+
+        renderAdminQuestionList() {
+            const ul = this.dom.admin.questionList;
+            ul.innerHTML = '';
+            const set = DataManager.getSets().find(s => s.id === this.editingSetId);
+            if (!set) return;
+
+            // Update Count Badge
+            const badgeEl = this.dom.admin.questionCountBadge;
+            if (badgeEl) {
+                badgeEl.textContent = `${set.questions.length} Items`;
+            }
+
+            set.questions.forEach((q, idx) => {
+                const li = document.createElement('li');
+                const isMCQ = q.type === 'mcq';
+                li.className = 'flex justify-between items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-all';
+
+                const badge = isMCQ ?
+                    '<span class="px-2 py-1 rounded-lg text-xs font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white">🎯 MCQ</span>' :
+                    '<span class="px-2 py-1 rounded-lg text-xs font-black bg-slate-200 text-slate-600">📝 TEXT</span>';
+
+                li.innerHTML = `
                 ${badge}
                 <span class="text-sm font-medium text-slate-700 truncate flex-1">${q.text}</span>
                 <div class="flex gap-2">
@@ -2436,75 +2474,152 @@ const App = {
                     </button>
                 </div>
             `;
-            ul.appendChild(li);
-        });
-    },
+                ul.appendChild(li);
+            });
+        },
 
-    cancelEditQuestion() {
-        this.editingQuestionIndex = null;
-        document.getElementById('btn-add-question-text').textContent = 'Add Question';
-        document.getElementById('btn-cancel-edit-question').classList.add('hidden');
-        document.getElementById('input-question-text').value = '';
+        cancelEditQuestion() {
+            this.editingQuestionIndex = null;
+            document.getElementById('btn-add-question-text').textContent = 'Add Question';
+            document.getElementById('btn-cancel-edit-question').classList.add('hidden');
+            document.getElementById('input-question-text').value = '';
 
-        // Reset options
-        for (let i = 0; i < 4; i++) {
-            document.getElementById(`option-${i}`).value = '';
-        }
-        document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
-        document.querySelector('input[name="question-type"][value="text"]').click();
+            // Reset options
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`option-${i}`).value = '';
+            }
+            document.querySelectorAll('input[name="correct-option"]').forEach(r => r.checked = false);
+            document.querySelector('input[name="question-type"][value="text"]').click();
 
-        this.toast('Edit Cancelled');
-    },
+            this.toast('Edit Cancelled');
+        },
 
-    deleteQuestion(idx) {
-        const set = DataManager.getSets().find(s => s.id === this.editingSetId);
-        if (!set) return;
-        const q = set.questions[idx];
+        openBulkImportModal() {
+            document.getElementById('modal-bulk-import').classList.remove('hidden');
+            document.getElementById('bulk-import-input').value = '';
+        },
 
-        this.showConfirm({
-            title: 'Delete Question?',
-            message: `Are you sure you want to delete "${q.text}"?`,
-            confirmText: 'Yes, Delete',
-            confirmColor: 'gradient-danger',
-            icon: 'danger',
-            onConfirm: () => {
-                set.questions.splice(idx, 1);
+        closeBulkImportModal() {
+            document.getElementById('modal-bulk-import').classList.add('hidden');
+        },
+
+        handleBulkImport() {
+            const input = document.getElementById('bulk-import-input').value;
+            if (!input.trim()) return;
+
+            const set = DataManager.getSets().find(s => s.id === this.editingSetId);
+            if (!set) return;
+
+            // Split by [Q] but keep it
+            const blocks = input.split(/(?=\[Q\])/i).filter(b => b.trim());
+            let addedCount = 0;
+
+            blocks.forEach(block => {
+                // Extract Question
+                const qMatch = block.match(/\[Q\]\s*(.*)/i);
+                if (!qMatch) return;
+                const questionText = qMatch[1].split('\n')[0].trim();
+
+                const options = [];
+                let correctIndex = 0;
+
+                const labels = ['A', 'B', 'C', 'D'];
+                labels.forEach((label) => {
+                    const oRegex = new RegExp(`\\[${label}\\]\\s*(.*)`, 'i');
+                    const oMatch = block.match(oRegex);
+                    if (oMatch) {
+                        let optText = oMatch[1].split('\n')[0].trim();
+                        if (optText.startsWith('*')) {
+                            correctIndex = options.length;
+                            optText = optText.substring(1).trim();
+                        }
+                        if (optText) options.push(optText);
+                    }
+                });
+
+                if (questionText) {
+                    if (options.length >= 2) {
+                        // Import as MCQ
+                        set.questions.push({
+                            text: questionText,
+                            type: 'mcq',
+                            options: options,
+                            correctIndex: correctIndex
+                        });
+                    } else {
+                        // Import as Text Question
+                        set.questions.push({
+                            text: questionText,
+                            type: 'text'
+                        });
+                    }
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
                 DataManager.updateSet(set.id, set.questions);
                 this.renderAdminQuestionList();
                 this.renderAdminSetList();
-                this.toast('Question Deleted');
+                this.toast(`✅ Successfully imported ${addedCount} questions!`);
+                this.closeBulkImportModal();
+            } else {
+                this.toast('❌ Invalid format! Please use [Q], [A], [B], etc.');
             }
-        });
-    },
+        },
 
-    handleAdminAddPunishment() {
-        const name = document.getElementById('input-punishment-name');
-        const min = document.getElementById('input-punishment-min');
-        const max = document.getElementById('input-punishment-max');
+        deleteQuestion(idx) {
+            const set = DataManager.getSets().find(s => s.id === this.editingSetId);
+            if (!set) return;
+            const q = set.questions[idx];
 
-        if (!name.value) return;
-        DataManager.addPunishment(name.value, min.value, max.value);
-        name.value = '';
-        this.renderAdminPunishmentList();
-        this.toast('Punishment Added');
-    },
+            this.showConfirm({
+                title: 'Delete Question?',
+                message: `Are you sure you want to delete "${q.text}"?`,
+                confirmText: 'Yes, Delete',
+                confirmColor: 'gradient-danger',
+                icon: 'danger',
+                onConfirm: () => {
+                    set.questions.splice(idx, 1);
+                    DataManager.updateSet(set.id, set.questions);
+                    this.renderAdminQuestionList();
+                    this.renderAdminSetList();
+                    this.toast('Question Deleted');
+                }
+            });
+        },
 
-    renderAdminPunishmentList() {
-        const ul = this.dom.admin.punishmentList;
-        ul.innerHTML = '';
-        DataManager.getPunishments().forEach(p => {
-            const li = document.createElement('li');
-            li.className = 'flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100';
-            li.innerHTML = `<span>${p.name} <span class="bg-slate-200 text-xs px-2 py-0.5 rounded-full">${p.min}-${p.max}</span></span> <button class="text-red-400 hover:text-red-600 text-sm" onclick="App.deletePunishment('${p.id}')">Del</button>`;
-            ul.appendChild(li);
-        });
-    },
+        handleAdminAddPunishment() {
+            const name = document.getElementById('input-punishment-name');
+            const min = document.getElementById('input-punishment-min');
+            const max = document.getElementById('input-punishment-max');
 
-    deletePunishment(id) {
-        DataManager.deletePunishment(id);
-        this.renderAdminPunishmentList();
-    }
-};
+            if (!name.value) return;
+            DataManager.addPunishment(name.value, min.value, max.value);
+            name.value = '';
+            this.renderAdminPunishmentList();
+            this.toast('Punishment Added');
+        },
 
-window.App = App;
-window.onload = () => App.init();
+        renderAdminPunishmentList() {
+            const ul = this.dom.admin.punishmentList;
+            ul.innerHTML = '';
+            DataManager.getPunishments().forEach(p => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100';
+                li.innerHTML = `<span>${p.name} <span class="bg-slate-200 text-xs px-2 py-0.5 rounded-full">${p.min}-${p.max}</span></span> <button class="text-red-400 hover:text-red-600 text-sm" onclick="App.deletePunishment('${p.id}')">Del</button>`;
+                ul.appendChild(li);
+            });
+        },
+
+        deletePunishment(id) {
+            DataManager.deletePunishment(id);
+            this.renderAdminPunishmentList();
+        }
+    };
+
+    window.App = App;
+    window.DataManager = DataManager;
+    window.onload = () => App.init();
+
+})();

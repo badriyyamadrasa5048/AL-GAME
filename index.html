@@ -210,7 +210,7 @@
                 </button>
                 <div>
                     <h1 class="text-3xl font-black tracking-tight">AL GAME</h1>
-                    <p class="text-xs text-white/70 font-medium">Islamic Learning Platform</p>
+                    <p class="text-xs text-white/70 font-medium">www.madrasa@badriyya.com</p>
                 </div>
             </div>
             <div class="flex items-center gap-3">
@@ -322,7 +322,7 @@
                                 Question Set
                             </label>
                             <select id="select-question-set"
-                                class="w-full p-5 rounded-2xl border-2 border-slate-300 bg-white font-bold text-slate-800 text-xl focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-100 shadow-sm hover:shadow-md hover:hover:border-slate-400 transition-all cursor-pointer"
+                                class="w-full p-5 rounded-2xl border-2 border-slate-300 bg-white font-bold text-slate-800 text-xl focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-100 shadow-sm hover:shadow-md hover:hover:border-slate-400 transition-all cursor-pointer appearance-none"
                                 style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23475569%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 1.25rem center; background-size: 1.5rem; padding-right: 4rem;">
                                 <option value="" disabled selected>Choose a question set...</option>
                             </select>
@@ -783,6 +783,13 @@
                         </button>
                         <h2 id="editor-set-name" class="text-3xl font-black text-slate-800">Editing Set</h2>
                     </div>
+                    <button onclick="App.openBulkImportModal()"
+                        class="px-5 py-3 rounded-2xl bg-white border-2 border-primary-200 text-primary-600 font-bold hover:bg-primary-50 transition-all flex items-center gap-2 shadow-sm">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 5v14M5 12h14"></path>
+                        </svg>
+                        Bulk Import (AI)
+                    </button>
                 </div>
 
                 <div class="flex flex-col md:flex-row gap-6 h-full overflow-hidden flex-1">
@@ -1083,7 +1090,62 @@
         <span id="toast-msg">Notification</span>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
+
+    <!-- Bulk Import Modal -->
+    <div id="modal-bulk-import" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onclick="App.closeBulkImportModal()"></div>
+        <div class="relative w-full max-w-2xl">
+            <div
+                class="glass-effect rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in">
+                <div class="gradient-primary p-6 flex items-center justify-between text-white">
+                    <h3 class="text-2xl font-black flex items-center gap-2">
+                        <span>🤖 AI Bulk Import</span>
+                    </h3>
+                    <button onclick="App.closeBulkImportModal()"
+                        class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                            <path d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-8 space-y-6">
+                    <div class="bg-blue-50/50 p-6 rounded-3xl border-2 border-blue-100 flex gap-4">
+                        <div class="text-3xl">💡</div>
+                        <div class="text-sm text-blue-800 leading-relaxed font-semibold">
+                            Format your text like this for the AI:<br>
+                            <div class="grid grid-cols-2 gap-3 mt-3">
+                                <div class="bg-white/80 p-3 rounded-xl font-mono text-[10px] border border-blue-200">
+                                    <span class="text-blue-500 font-bold block mb-1">MCQ Format:</span>
+                                    [Q] Question text?<br>
+                                    [A] Option 1<br>
+                                    [B] *Correct Option<br>
+                                    [C] Option 3
+                                </div>
+                                <div class="bg-white/80 p-3 rounded-xl font-mono text-[10px] border border-blue-200">
+                                    <span class="text-blue-500 font-bold block mb-1">Text Format:</span>
+                                    [Q] Simple question text (no options)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <textarea id="bulk-import-input" rows="10"
+                        class="w-full p-6 rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 bg-slate-50 transition-all custom-scrollbar shadow-inner"
+                        placeholder="Paste your questions here..."></textarea>
+
+                    <div class="flex gap-4 pt-4">
+                        <button onclick="App.closeBulkImportModal()"
+                            class="flex-1 py-4 rounded-2xl bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 active:scale-95 transition-all text-lg">Cancel</button>
+                        <button onclick="App.handleBulkImport()"
+                            class="flex-1 py-4 rounded-2xl gradient-primary text-white font-bold shadow-lg shadow-primary-200 hover:shadow-xl active:scale-95 transition-all text-lg">Import
+                            Questions</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Edit Student Modal -->
     <div id="modal-edit-student" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
