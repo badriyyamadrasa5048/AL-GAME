@@ -9,7 +9,18 @@
    ========================================= */
 const SUPABASE_URL = 'https://fybannbgmcswczozqgmd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_eC8JcTMp8tUPh1S4UfNL7A_OSDUvOIS';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Initialize Supabase only if the library is loaded
+let supabaseClient = null;
+try {
+    if (window.supabase) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        console.log('✅ Supabase Client Initialized');
+    } else {
+        console.warn('⚠️ Supabase library not found. Cloud sync disabled.');
+    }
+} catch (e) {
+    console.error('❌ Supabase initialization failed:', e.message);
+}
 
 /* =========================================
    SOUND MANAGER (Web Audio API)
@@ -87,6 +98,7 @@ const DataManager = {
     isSyncing: false,
 
     async init() {
+        console.log('📦 DataManager: Initializing...');
         // Initialize local storage if empty to prevent errors before sync
         if (!localStorage.getItem('madrasa_classes')) localStorage.setItem('madrasa_classes', JSON.stringify([]));
         if (!localStorage.getItem('madrasa_students')) localStorage.setItem('madrasa_students', JSON.stringify([]));
@@ -94,6 +106,7 @@ const DataManager = {
         if (!localStorage.getItem('madrasa_punishments')) localStorage.setItem('madrasa_punishments', JSON.stringify([]));
         if (!localStorage.getItem('madrasa_settings')) localStorage.setItem('madrasa_settings', JSON.stringify({ cardCount: 3 }));
 
+        console.log('📦 DataManager: Local Storage Ready');
         // Initial sync from cloud (blocking for consistency on first load)
         await this.syncWithCloud();
     },
@@ -115,19 +128,32 @@ const DataManager = {
         if (icon) icon.classList.remove('animate-spin');
     },
 
-    // CRITICAL: Cloud Synchronization Logic
     async syncWithCloud() {
-        if (!window.supabase) return;
+        if (!supabaseClient) {
+            console.warn('📡 Supabase Client not available. Skipping sync.');
+            return;
+        }
+
         this.showSyncing();
+        console.log('📡 Supabase Connection: Active. Fetching data...');
+
         try {
             // Fetch all tables
             const [classes, students, sets, punishments, settings] = await Promise.all([
-                supabase.from('classes').select('*'),
-                supabase.from('students').select('*'),
-                supabase.from('question_sets').select('*'),
-                supabase.from('punishments').select('*'),
-                supabase.from('settings').select('*').eq('id', 'global').single()
+                supabaseClient.from('classes').select('*'),
+                supabaseClient.from('students').select('*'),
+                supabaseClient.from('question_sets').select('*'),
+                supabaseClient.from('punishments').select('*'),
+                supabaseClient.from('settings').select('*').eq('id', 'global').single()
             ]);
+
+            console.log('📡 Supabase Data Received:', {
+                classes: classes.data?.length,
+                students: students.data?.length,
+                sets: sets.data?.length,
+                punishments: punishments.data?.length,
+                settings: !!settings.data
+            });
 
             // If we have cloud data, update local storage
             if (classes.data) localStorage.setItem('madrasa_classes', JSON.stringify(classes.data));
@@ -136,9 +162,9 @@ const DataManager = {
             if (punishments.data) localStorage.setItem('madrasa_punishments', JSON.stringify(punishments.data));
             if (settings.data) localStorage.setItem('madrasa_settings', JSON.stringify(settings.data));
 
-            console.log('Sync complete: Data updated from Supabase');
+            console.log('✅ Sync complete: Local Storage Updated from Cloud');
         } catch (e) {
-            console.error('Cloud synchronization failed', e);
+            console.error('❌ Cloud synchronization failed:', e.message);
         } finally {
             this.hideSyncing();
             // Refresh UI if App is initialized
@@ -148,9 +174,9 @@ const DataManager = {
 
     // Background push helper to avoid blocking UI
     async push(table, id, data) {
-        if (!window.supabase) return;
+        if (!supabaseClient) return;
         try {
-            const { error } = await supabase.from(table).upsert({ id, ...data });
+            const { error } = await supabaseClient.from(table).upsert({ id, ...data });
             if (error) throw error;
         } catch (e) {
             console.error(`Failed to push to ${table}`, e);
@@ -159,9 +185,9 @@ const DataManager = {
 
     // Background delete helper
     async remove(table, id) {
-        if (!window.supabase) return;
+        if (!supabaseClient) return;
         try {
-            await supabase.from(table).delete().eq('id', id);
+            await supabaseClient.from(table).delete().eq('id', id);
         } catch (e) {
             console.error(`Failed to delete from ${table}`, e);
         }
@@ -368,15 +394,28 @@ const App = {
     deferredInstallPrompt: null, // Store install prompt
 
     async init() {
-        SoundManager.init();
-        await DataManager.init(); // Wait for initial cloud sync
-
-        this.cacheDOM();
-        this.bindEvents();
+        console.log('🚀 App: Starting Initialization...');
+        this.cacheDOM(); // Cache DOM first
+        this.bindEvents(); // Bind events immediately so buttons work even while syncing
         this.setupPWAInstall(); // Setup PWA install
-        this.loadSettings(); // Load settings to UI
-        this.initQuestionTypeLabels(); // Initialize question type ON/OFF labels
+
+        console.log('🔊 App: Initializing Sound...');
+        SoundManager.init();
+
+        console.log('🖼️ App: Rendering initial UI...');
+        this.loadSettings();
         this.renderHome();
+
+        console.log('☁️ App: Starting Cloud Sync...');
+        try {
+            await DataManager.init();
+            console.log('☁️ App: Sync Finished, Refreshing UI...');
+            this.loadSettings();
+            this.initQuestionTypeLabels();
+            this.renderHome();
+        } catch (e) {
+            console.error('❌ App: Initial sync failed:', e);
+        }
 
         if (DataManager.getPunishments().length === 0) {
             DataManager.addPunishment('SubhanAllah', 33, 33);
@@ -467,9 +506,6 @@ const App = {
     // ... (cacheDOM and bindEvents remain same, skipping to keep chunk small. wait, replace_file_content needs contiguous block. I must be careful.) 
     // The previous prompt had `cacheDOM`, `bindEvents` etc.  
     // I will target specific blocks instead of the whole file. 
-    // This tool call is becoming too large/risky. I will split it.
-    // Use MULTI_REPLACE instead.
-
 
     cacheDOM() {
         this.dom = {
@@ -512,30 +548,46 @@ const App = {
                 historyList: document.getElementById('admin-history-list')
             }
         };
+        console.log('🏗️ App: DOM Caching Successful');
     },
 
     bindEvents() {
-        document.getElementById('btn-home').onclick = () => { SoundManager.playButton(); this.renderHome(); };
-        document.getElementById('btn-admin').onclick = () => { SoundManager.playButton(); this.renderAdmin(); };
-        document.getElementById('btn-global-history').onclick = () => { SoundManager.playButton(); this.showGlobalHistory(); };
-        document.getElementById('btn-dashboard').onclick = () => { SoundManager.playButton(); this.renderDashboard(); };
-        document.getElementById('btn-sound-toggle').onclick = (e) => {
+        console.log('🔗 App: Binding Button Events...');
+
+        const bind = (id, fn) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.onclick = fn;
+            } else {
+                console.warn(`⚠️ App: Element #${id} not found for binding`);
+            }
+        };
+
+        bind('btn-home', () => { console.log('🖱️ Button Click: Home'); SoundManager.playButton(); this.renderHome(); });
+        bind('btn-admin', () => { console.log('🖱️ Button Click: Admin'); SoundManager.playButton(); this.renderAdmin(); });
+        bind('btn-global-history', () => { console.log('🖱️ Button Click: History'); SoundManager.playButton(); this.showGlobalHistory(); });
+        bind('btn-dashboard', () => { console.log('🖱️ Button Click: Dashboard'); SoundManager.playButton(); this.renderDashboard(); });
+
+        bind('btn-sound-toggle', () => {
+            console.log('🖱️ Button Click: Sound Toggle');
             const on = SoundManager.toggle();
             document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
             document.getElementById('icon-sound-off').classList.toggle('hidden', on);
             if (on && SoundManager.ctx.state === 'suspended') SoundManager.ctx.resume();
-        };
+        });
 
-        document.getElementById('btn-install-app').onclick = () => {
+        bind('btn-install-app', () => {
+            console.log('🖱️ Button Click: Install App');
             SoundManager.playButton();
             this.installApp();
-        };
+        });
 
-        document.getElementById('btn-sync-data').onclick = () => {
+        bind('btn-sync-data', () => {
+            console.log('🖱️ Button Click: Manual Sync');
             SoundManager.playButton();
             this.toast('Syncing with cloud...');
             DataManager.syncWithCloud();
-        };
+        });
 
         // Admin Tabs
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -759,6 +811,7 @@ const App = {
     },
 
     renderHome() {
+        if (!this.dom || !this.dom.homeClassGrid) return;
         this.showView('home');
         const list = DataManager.getClasses();
         const container = this.dom.homeClassGrid;
