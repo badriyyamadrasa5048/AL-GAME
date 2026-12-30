@@ -871,33 +871,33 @@
             list.forEach((c, idx) => {
                 const students = DataManager.getStudents(c.id);
                 const div = document.createElement('div');
-                div.className = 'class-card glass-effect rounded-3xl overflow-hidden cursor-pointer hover:shadow-2xl transition-all group border-2 border-white shadow-lg animate-float-in';
+                div.className = 'class-card glass-effect rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer hover:shadow-2xl transition-all group border-2 border-white shadow-lg animate-float-in';
                 div.style.animationDelay = `${idx * 100}ms`;
 
                 div.innerHTML = `
-                <div class="h-32 relative overflow-hidden" style="background: ${gradients[idx % gradients.length]}">
+                <div class="h-20 sm:h-32 relative overflow-hidden" style="background: ${gradients[idx % gradients.length]}">
                     <div class="absolute inset-0 bg-black/10"></div>
                     <div class="absolute inset-0 flex items-center justify-center">
-                        <svg class="w-20 h-20 text-white opacity-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <svg class="w-12 h-12 sm:w-20 sm:h-20 text-white opacity-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                         </svg>
                     </div>
-                    <div class="absolute bottom-4 left-6">
-                        <h3 class="text-3xl font-black text-white drop-shadow-lg">Class ${c.name}</h3>
+                    <div class="absolute bottom-2 left-3 sm:bottom-4 sm:left-6">
+                        <h3 class="text-lg sm:text-3xl font-black text-white drop-shadow-lg leading-tight">Class ${c.name}</h3>
                     </div>
                 </div>
-                <div class="p-6 bg-white">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-slate-600">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <div class="p-2.5 sm:p-6 bg-white">
+                    <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center gap-1 sm:gap-2 text-slate-600">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
                             </svg>
-                            <span class="text-lg font-bold">${students.length}</span>
+                            <span class="text-sm sm:text-lg font-bold">${students.length}</span>
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-slate-50 to-slate-100 border border-slate-200">
-                            <span class="text-xs font-black text-slate-500 uppercase tracking-wider">Open</span>
-                            <svg class="w-4 h-4 text-slate-600 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <div class="flex items-center gap-1 sm:gap-2 px-2 py-1 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-gradient-to-r from-slate-50 to-slate-100 border border-slate-200">
+                            <span class="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-wider">Open</span>
+                            <svg class="w-3 h-3 sm:w-4 sm:h-4 text-slate-600 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <path d="M5 12h14M12 5l7 7-7 7"/>
                             </svg>
                         </div>
@@ -916,7 +916,7 @@
 
             // Add date AND question set filter at the top
             const dateFilterDiv = document.createElement('div');
-            dateFilterDiv.className = 'mb-6 bg-white p-4 rounded-2xl shadow-lg border-2 border-slate-100 space-y-4';
+            dateFilterDiv.className = 'mb-3 sm:mb-6 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-lg border-2 border-slate-100 space-y-2.5 sm:space-y-4';
 
             const today = new Date();
             const dateStr = selectedDate || today.toISOString().split('T')[0];
@@ -929,9 +929,9 @@
 
             dateFilterDiv.innerHTML = `
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                             <line x1="16" y1="2" x2="16" y2="6"></line>
                             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -939,28 +939,28 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-lg font-black text-slate-800">Student Rankings</h3>
-                        <p class="text-sm text-slate-500 font-medium">Filter by date and question set</p>
+                        <h3 class="text-sm sm:text-lg font-black text-slate-800 leading-tight">Student Rankings</h3>
+                        <p class="text-[11px] sm:text-sm text-slate-500 font-medium">Filter by date and question set</p>
                     </div>
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 items-end">
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">Date</label>
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Date</label>
                     <input type="date" id="ranking-date-picker" value="${dateStr}" 
-                        class="w-full px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                        class="w-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">Question Set (Optional)</label>
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Question Set (Optional)</label>
                     <select id="ranking-set-picker" 
-                        class="w-full px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                        class="w-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
                         <option value="">All Sets</option>
                         ${setOptions}
                     </select>
                 </div>
                 <div>
                     <button onclick="App.renderDashboard(document.getElementById('ranking-date-picker').value, document.getElementById('ranking-set-picker').value || null)" 
-                        class="w-full px-6 py-2 bg-gradient-to-r from-primary to-purple-600 text-white font-bold rounded-xl hover:shadow-lg transition-all">
+                        class="w-full px-4 py-2 text-xs sm:text-base bg-gradient-to-r from-primary to-purple-600 text-white font-bold rounded-lg sm:rounded-xl hover:shadow-lg transition-all">
                         Show
                     </button>
                 </div>
@@ -1037,63 +1037,63 @@
                 const isTopThree = rank <= 3;
 
                 const card = document.createElement('div');
-                card.className = `glass-effect rounded-3xl p-6 border-2 ${isTopThree ? 'border-yellow-200' : 'border-white'} shadow-lg hover:shadow-2xl transition-all cursor-pointer animate-float-in`;
+                card.className = `glass-effect rounded-xl sm:rounded-3xl p-2.5 sm:p-6 border-2 ${isTopThree ? 'border-yellow-200' : 'border-white'} shadow-lg hover:shadow-2xl transition-all cursor-pointer animate-float-in`;
                 card.style.animationDelay = `${idx * 50}ms`;
                 card.onclick = () => { SoundManager.playButton(); this.renderProfile(student.id); };
 
                 card.innerHTML = `
-                <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2 sm:gap-6">
                     ${isTopThree ? `
-                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-5xl shadow-xl" style="background: ${gradients[idx]}">
+                        <div class="w-9 h-9 sm:w-20 sm:h-20 rounded-lg sm:rounded-2xl flex items-center justify-center text-lg sm:text-5xl shadow-xl flex-shrink-0" style="background: ${gradients[idx]}">
                             ${medals[idx]}
                         </div>
                     ` : `
-                        <div class="w-20 h-20 rounded-2xl gradient-primary flex items-center justify-center text-white text-3xl font-black shadow-lg">
+                        <div class="w-9 h-9 sm:w-20 sm:h-20 rounded-lg sm:rounded-2xl gradient-primary flex items-center justify-center text-white text-sm sm:text-3xl font-black shadow-lg flex-shrink-0">
                             ${rank}
                         </div>
                     `}
                     
-                    <div class="flex-1">
-                        <div class="flex items-center gap-3 mb-2">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
                             <img src="${student.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E"}" 
-                                class="w-16 h-16 rounded-2xl object-cover border-4 border-white shadow-md">
-                            <div>
-                                <h3 class="text-2xl font-black text-slate-800">${student.name}</h3>
-                                <p class="text-sm font-bold text-slate-500">Class ${student.className}</p>
+                                class="w-9 h-9 sm:w-16 sm:h-16 rounded-lg sm:rounded-2xl object-cover border-2 sm:border-4 border-white shadow-md flex-shrink-0">
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-2xl font-black text-slate-800 truncate leading-tight">${student.name}</h3>
+                                <p class="text-[10px] sm:text-sm font-bold text-slate-500">Class ${student.className}</p>
                             </div>
                         </div>
                         
-                        <div class="flex items-center gap-4 mt-4">
-                            <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-50 to-emerald-100 border-2 border-emerald-200">
-                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-4 mt-1 sm:mt-4">
+                            <div class="flex items-center gap-1 sm:gap-2 px-1.5 py-0.5 sm:px-4 sm:py-2 rounded-md sm:rounded-xl bg-gradient-to-r from-emerald-50 to-emerald-100 border sm:border-2 border-emerald-200">
+                                <svg class="w-3 h-3 sm:w-5 sm:h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>
-                                <span class="text-lg font-black text-emerald-700">${student.correctCount}</span>
+                                <span class="text-xs sm:text-lg font-black text-emerald-700">${student.correctCount}</span>
                             </div>
                             
-                            <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-200">
-                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                            <div class="flex items-center gap-1 sm:gap-2 px-1.5 py-0.5 sm:px-4 sm:py-2 rounded-md sm:rounded-xl bg-gradient-to-r from-red-50 to-red-100 border sm:border-2 border-red-200">
+                                <svg class="w-3 h-3 sm:w-5 sm:h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                     <line x1="6" y1="6" x2="18" y2="18"></line>
                                 </svg>
-                                <span class="text-lg font-black text-red-700">${student.wrongCount}</span>
+                                <span class="text-xs sm:text-lg font-black text-red-700">${student.wrongCount}</span>
                             </div>
                             
                             ${student.pendingCount > 0 ? `
-                                <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-50 to-orange-100 border-2 border-orange-200 animate-pulse">
-                                    <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <div class="flex items-center gap-1 sm:gap-2 px-1.5 py-0.5 sm:px-4 sm:py-2 rounded-md sm:rounded-xl bg-gradient-to-r from-orange-50 to-orange-100 border sm:border-2 border-orange-200 animate-pulse">
+                                    <svg class="w-3 h-3 sm:w-5 sm:h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                                         <circle cx="12" cy="12" r="10"></circle>
                                         <polyline points="12 6 12 12 16 14"></polyline>
                                     </svg>
-                                    <span class="text-lg font-black text-orange-700">${student.pendingCount}</span>
+                                    <span class="text-xs sm:text-lg font-black text-orange-700">${student.pendingCount}</span>
                                 </div>
                             ` : ''}
                         </div>
                     </div>
                     
-                    <div class="text-right">
-                        <div class="text-xs font-black text-slate-400 uppercase mb-1">Score</div>
-                        <div class="text-5xl font-black text-primary">${student.score}</div>
+                    <div class="text-right flex-shrink-0 pl-0.5 sm:pl-1">
+                        <div class="text-[9px] sm:text-xs font-black text-slate-400 uppercase mb-0 sm:mb-1">Score</div>
+                        <div class="text-xl sm:text-5xl font-black text-primary leading-none">${student.score}</div>
                     </div>
                 </div>
             `;
@@ -1116,7 +1116,7 @@
 
             // Format: "Class 1 Std" or just the class name
             const titleEl = document.getElementById('class-detail-title');
-            titleEl.innerHTML = `<span class="text-slate-600 text-2xl font-medium">Class</span> <span class="text-5xl">${cls.name}</span> <span class="text-2xl font-medium text-slate-600">Std</span>`;
+            titleEl.innerHTML = `<span class="text-slate-600 text-sm sm:text-2xl font-medium">Class</span> <span class="text-2xl sm:text-5xl">${cls.name}</span> <span class="text-sm sm:text-2xl font-medium text-slate-600">Std</span>`;
 
             const select = document.getElementById('select-question-set');
             select.innerHTML = '<option value="">Choose a question set...</option>';
@@ -1135,7 +1135,7 @@
 
             students.forEach((s, idx) => {
                 const div = document.createElement('div');
-                div.className = 'student-card glass-effect rounded-3xl p-6 shadow-lg border-2 border-white cursor-pointer hover:shadow-2xl transition-all text-center group active:scale-95 animate-float-in';
+                div.className = 'student-card glass-effect rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 shadow-lg border-2 border-white cursor-pointer hover:shadow-2xl transition-all text-center group active:scale-95 animate-float-in';
                 div.style.animationDelay = `${idx * 50}ms`;
 
                 const src = s.photo ? s.photo : '';
@@ -1144,37 +1144,37 @@
                 const pendingCount = s.history ? s.history.filter(h => h.status === 'pending').length : 0;
 
                 div.innerHTML = `
-                <div class="relative w-20 h-20 mx-auto mb-4">
-                    ${src ? `<img src="${src}" class="w-full h-full object-cover rounded-2xl border-4 border-white shadow-lg group-hover:scale-110 transition-transform">` :
-                        `<div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 rounded-2xl flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform shadow-lg border-4 border-white cursor-pointer">
-                        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <div class="relative w-12 h-12 sm:w-20 sm:h-20 mx-auto mb-1.5 sm:mb-4">
+                    ${src ? `<img src="${src}" class="w-full h-full object-cover rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white shadow-lg group-hover:scale-110 transition-transform">` :
+                        `<div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform shadow-lg border-2 sm:border-4 border-white cursor-pointer">
+                        <svg class="w-6 h-6 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="8" r="4"/>
                             <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
                         </svg>
                     </div>`}
                 </div>
-                <h3 class="font-black text-slate-800 text-lg mb-2 truncate px-2 group-hover:text-primary-600 transition-colors">${s.name}</h3>
-                <div class="flex items-center justify-center gap-2 mt-3">
-                    <div class="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-xl border border-emerald-200">
-                        <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <h3 class="font-black text-slate-800 text-xs sm:text-lg mb-1 sm:mb-2 truncate px-0.5 sm:px-2 group-hover:text-primary-600 transition-colors">${s.name}</h3>
+                <div class="flex flex-wrap items-center justify-center gap-1 sm:gap-2 mt-1 sm:mt-3">
+                    <div class="flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 sm:px-3 sm:py-1.5 bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-md sm:rounded-xl border border-emerald-200">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
-                        <span class="text-xs font-bold text-emerald-700">${correctCount}</span>
+                        <span class="text-[10px] sm:text-xs font-bold text-emerald-700">${correctCount}</span>
                     </div>
-                    <div class="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-red-50 to-red-100 rounded-xl border border-red-200">
-                        <svg class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <div class="flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 sm:px-3 sm:py-1.5 bg-gradient-to-r from-red-50 to-red-100 rounded-md sm:rounded-xl border border-red-200">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
-                        <span class="text-xs font-bold text-red-700">${wrongCount}</span>
+                        <span class="text-[10px] sm:text-xs font-bold text-red-700">${wrongCount}</span>
                     </div>
                     ${pendingCount > 0 ? `
-                        <div class="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl border border-orange-200 animate-pulse">
-                            <svg class="w-4 h-4 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <div class="flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 sm:px-3 sm:py-1.5 bg-gradient-to-r from-orange-50 to-orange-100 rounded-md sm:rounded-xl border border-orange-200 animate-pulse">
+                            <svg class="w-3 h-3 sm:w-4 sm:h-4 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 16 14"></polyline>
                             </svg>
-                            <span class="text-xs font-bold text-orange-700">${pendingCount}</span>
+                            <span class="text-[10px] sm:text-xs font-bold text-orange-700">${pendingCount}</span>
                         </div>
                     ` : ''}
                 </div>
@@ -1325,15 +1325,15 @@
                 card.innerHTML = `
                 <div class="game-card-inner">
                    <div class="game-card-front flex items-center justify-center">
-                       <span class="text-8xl font-black text-white opacity-90">?</span>
+                       <span class="text-5xl sm:text-8xl font-black text-white opacity-90">?</span>
                    </div>
-                   <div class="game-card-back flex flex-col items-center justify-center h-full p-4 text-center gap-2">
-                       <svg class="w-12 h-12 text-white opacity-90 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                   <div class="game-card-back flex flex-col items-center justify-center h-full p-2.5 sm:p-4 text-center gap-1 sm:gap-2">
+                       <svg class="w-7 h-7 sm:w-12 sm:h-12 text-white opacity-90 mb-0.5 sm:mb-2 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                            <circle cx="12" cy="12" r="10"></circle>
                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
                        </svg>
-                       <p class="text-white text-base font-bold leading-tight">${randomQ.text}</p>
+                       <p class="text-white text-xs sm:text-base font-bold leading-snug break-words">${randomQ.text}</p>
                    </div>
                 </div>
             `;
@@ -1508,7 +1508,7 @@
             const container = this.dom.quiz.punishmentContainer;
             container.innerHTML = '';
             // Add horizontal flex layout - NO WRAP to keep all 3 cards in one row
-            container.className = 'flex flex-row justify-center items-center gap-4 md:gap-6';
+            container.className = 'flex flex-row justify-center items-center gap-2 sm:gap-4 md:gap-6 w-full';
 
             // Hide result display and action button
             const resultDisplay = document.getElementById('punishment-result-display');
@@ -1531,8 +1531,8 @@
 
                 card.innerHTML = `
                 <div class="game-card-inner">
-                    <div class="game-card-front" style="background:#ef4444"><svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-                    <div class="game-card-back text-red-500 text-4xl">!</div>
+                    <div class="game-card-front" style="background:#ef4444"><svg class="w-8 h-8 sm:w-12 sm:h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                    <div class="game-card-back text-red-500 text-2xl sm:text-4xl">!</div>
                 </div>
             `;
                 card.onclick = () => {
@@ -1625,31 +1625,31 @@
             if (pending.length > 0) {
                 const pendingSection = document.createElement('div');
                 pendingSection.innerHTML = `
-                <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                <h3 class="text-sm sm:text-lg font-bold text-slate-800 mb-2 sm:mb-3 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Pending Punishments
                 </h3>
             `;
                 const pendingList = document.createElement('ul');
-                pendingList.className = 'space-y-4';
+                pendingList.className = 'space-y-2.5 sm:space-y-4';
 
                 pending.forEach(h => {
                     const li = document.createElement('li');
-                    li.className = 'bg-red-50/50 p-4 rounded-xl border border-red-100 flex flex-col gap-3 shadow-sm';
+                    li.className = 'bg-red-50/50 p-3 sm:p-4 rounded-xl border border-red-100 flex flex-col gap-2 sm:gap-3 shadow-sm';
                     li.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <h4 class="font-bold text-slate-800 text-lg">${h.name}</h4>
-                        <div class="bg-white text-red-600 px-3 py-1 rounded-lg font-bold text-xl border border-red-100 shadow-sm">
+                    <div class="flex justify-between items-start gap-2">
+                        <h4 class="font-bold text-slate-800 text-sm sm:text-lg break-words min-w-0">${h.name}</h4>
+                        <div class="bg-white text-red-600 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg font-bold text-base sm:text-xl border border-red-100 shadow-sm flex-shrink-0">
                             ${h.count}
                         </div>
                     </div>
-                    <div class="bg-white/80 p-2 rounded border border-red-100/50 text-sm text-slate-600 italic">
+                    <div class="bg-white/80 p-2 rounded border border-red-100/50 text-xs sm:text-sm text-slate-600 italic break-words">
                         "${h.question || 'No question recorded'}"
                     </div>
-                    <button class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md active:scale-95 transition-all flex items-center justify-center gap-2" onclick="App.completePunishment('${s.id}', '${h.id}')">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <button class="w-full py-2 sm:py-3 text-xs sm:text-base bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 sm:gap-2" onclick="App.completePunishment('${s.id}', '${h.id}')">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         Mark as Done
                     </button>
-                    <div class="text-xs text-slate-400 text-center">${new Date(h.date).toLocaleDateString()}</div>
+                    <div class="text-[10px] sm:text-xs text-slate-400 text-center">${new Date(h.date).toLocaleDateString()}</div>
                 `;
                     pendingList.appendChild(li);
                 });
@@ -1659,9 +1659,9 @@
 
             // 2. Activity Log Section
             const logSection = document.createElement('div');
-            logSection.innerHTML = `<h3 class="text-lg font-bold text-slate-800 mb-3">Activity Log</h3>`;
+            logSection.innerHTML = `<h3 class="text-sm sm:text-lg font-bold text-slate-800 mb-2 sm:mb-3">Activity Log</h3>`;
             const logList = document.createElement('ul');
-            logList.className = 'space-y-3';
+            logList.className = 'space-y-2 sm:space-y-3';
 
             s.history.forEach((h, idx) => {
                 const type = h.type || 'punishment';
@@ -1779,27 +1779,27 @@
 
             // Create student selection grid
             const selectionGrid = document.createElement('div');
-            selectionGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-4 p-2 overflow-y-auto max-h-[60vh] custom-scrollbar';
+            selectionGrid.className = 'grid grid-cols-3 sm:grid-cols-3 gap-2 sm:gap-4 p-1 sm:p-2 overflow-y-auto max-h-[60vh] custom-scrollbar';
 
             allStudents.forEach((student, idx) => {
                 const card = document.createElement('div');
-                card.className = 'glass-effect rounded-2xl p-4 border-2 border-white shadow-md hover:shadow-xl cursor-pointer transition-all text-center group active:scale-95 animate-float-in';
+                card.className = 'glass-effect rounded-xl sm:rounded-2xl p-2 sm:p-4 border-2 border-white shadow-md hover:shadow-xl cursor-pointer transition-all text-center group active:scale-95 animate-float-in';
                 card.style.animationDelay = `${idx * 20}ms`;
 
                 const pendingCount = (student.history || []).filter(h => h.status === 'pending').length;
 
                 card.innerHTML = `
-                <div class="relative w-16 h-16 mx-auto mb-3">
+                <div class="relative w-11 h-11 sm:w-16 sm:h-16 mx-auto mb-1.5 sm:mb-3">
                     <img src="${student.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E"}" 
-                        class="w-full h-full rounded-xl object-cover border-2 border-white group-hover:scale-110 transition-transform shadow-md">
+                        class="w-full h-full rounded-lg sm:rounded-xl object-cover border-2 border-white group-hover:scale-110 transition-transform shadow-md">
                     ${pendingCount > 0 ? `
-                        <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full gradient-danger flex items-center justify-center text-white text-[10px] font-black shadow-lg">
+                        <div class="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full gradient-danger flex items-center justify-center text-white text-[9px] sm:text-[10px] font-black shadow-lg">
                             ${pendingCount}
                         </div>
                     ` : ''}
                 </div>
-                <h3 class="font-bold text-slate-800 text-sm mb-1 truncate group-hover:text-primary-600 transition-colors">${student.name}</h3>
-                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Class ${student.className}</p>
+                <h3 class="font-bold text-slate-800 text-[11px] sm:text-sm mb-0.5 sm:mb-1 truncate group-hover:text-primary-600 transition-colors">${student.name}</h3>
+                <p class="text-[9px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-wider">Class ${student.className}</p>
             `;
 
                 card.onclick = () => {
@@ -1848,21 +1848,21 @@
             ul.innerHTML = '';
             DataManager.getClasses().forEach(c => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between items-center bg-white p-5 rounded-2xl border-2 border-slate-100 shadow-sm hover:border-primary-100 transition-all group';
+                li.className = 'flex justify-between items-center gap-2 sm:gap-3 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border-2 border-slate-100 shadow-sm hover:border-primary-100 transition-all group';
                 li.innerHTML = `
-                <div class="flex-1">
-                    <span id="class-name-${c.id}" class="font-black text-slate-700 text-lg">${c.name}</span>
-                    <input id="edit-class-${c.id}" type="number" class="hidden w-full p-2 border-2 border-primary-400 rounded-lg font-bold text-slate-700" value="${c.name}">
+                <div class="flex-1 min-w-0">
+                    <span id="class-name-${c.id}" class="font-black text-slate-700 text-sm sm:text-lg truncate block">${c.name}</span>
+                    <input id="edit-class-${c.id}" type="number" class="hidden w-full p-1.5 sm:p-2 border-2 border-primary-400 rounded-lg font-bold text-sm sm:text-base text-slate-700" value="${c.name}">
                 </div>
-                <div class="flex gap-2">
-                    <button id="btn-edit-class-${c.id}" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-primary-50 hover:text-primary-600 transition-all" onclick="App.editClassInline('${c.id}')">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                <div class="flex gap-1.5 sm:gap-2 flex-shrink-0">
+                    <button id="btn-edit-class-${c.id}" class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-100 text-slate-500 hover:bg-primary-50 hover:text-primary-600 transition-all" onclick="App.editClassInline('${c.id}')">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
                     </button>
-                    <button id="btn-save-class-${c.id}" class="hidden p-2 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg transition-all" onclick="App.saveClassInline('${c.id}')">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <button id="btn-save-class-${c.id}" class="hidden p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg transition-all" onclick="App.saveClassInline('${c.id}')">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </button>
-                    <button class="p-2 rounded-xl bg-slate-100 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all" onclick="App.deleteClass('${c.id}')">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    <button class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-100 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all" onclick="App.deleteClass('${c.id}')">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                     </button>
                 </div>
             `;
@@ -1961,19 +1961,19 @@
 
             DataManager.getStudents(classId).forEach(s => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between items-center bg-white p-4 rounded-2xl border-2 border-slate-50 shadow-sm hover:border-primary-100 transition-all group mb-2';
+                li.className = 'flex justify-between items-center gap-2 sm:gap-3 bg-white p-2 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-slate-50 shadow-sm hover:border-primary-100 transition-all group mb-1.5 sm:mb-2';
                 li.innerHTML = `
-                <div class="flex items-center gap-4 flex-1 cursor-pointer" onclick="App.showHistory('${s.id}')">
+                <div class="flex items-center gap-2.5 sm:gap-4 flex-1 min-w-0 cursor-pointer" onclick="App.showHistory('${s.id}')">
                     <img src="${s.photo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23cbd5e1' fill='none' stroke-width='2'%3E%3Crect width='24' height='24' fill='%23f1f5f9'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E"}" 
-                         class="w-12 h-12 rounded-xl object-cover bg-slate-50 border-2 border-white shadow-sm group-hover:scale-105 transition-transform">
-                    <span class="font-black text-slate-700 text-lg group-hover:text-primary-600 transition-colors">${s.name}</span>
+                         class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl object-cover bg-slate-50 border-2 border-white shadow-sm group-hover:scale-105 transition-transform flex-shrink-0">
+                    <span class="font-black text-slate-700 text-sm sm:text-lg truncate group-hover:text-primary-600 transition-colors">${s.name}</span>
                 </div>
-                <div class="flex gap-2">
-                    <button class="p-2 rounded-xl bg-slate-50 text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all" onclick="event.stopPropagation(); App.editStudent('${s.id}')">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                <div class="flex gap-1 sm:gap-2 flex-shrink-0">
+                    <button class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-50 text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all" onclick="event.stopPropagation(); App.editStudent('${s.id}')">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
                     </button>
-                    <button class="p-2 rounded-xl bg-slate-50 text-slate-300 hover:bg-red-50 hover:text-red-500 transition-all" onclick="event.stopPropagation(); App.deleteStudent('${s.id}')">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    <button class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-slate-50 text-slate-300 hover:bg-red-50 hover:text-red-500 transition-all" onclick="event.stopPropagation(); App.deleteStudent('${s.id}')">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                     </button>
                 </div>
             `;
@@ -2097,38 +2097,38 @@
 
             // Show statistics summary
             const statsDiv = document.createElement('div');
-            statsDiv.className = 'grid grid-cols-2 gap-3 mb-6';
+            statsDiv.className = 'grid grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-6';
             statsDiv.innerHTML = `
-            <div class="glass-effect p-4 rounded-2xl border-2 border-emerald-100">
-                <div class="flex items-center gap-2 mb-2">
-                    <div class="w-8 h-8 rounded-lg gradient-success flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <div class="glass-effect p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-emerald-100">
+                <div class="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+                    <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-success flex items-center justify-center">
+                        <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
                     </div>
-                    <span class="text-xs font-black text-slate-400 uppercase">Correct</span>
+                    <span class="text-[10px] sm:text-xs font-black text-slate-400 uppercase">Correct</span>
                 </div>
-                <div class="text-3xl font-black text-emerald-600">${correctCount}</div>
+                <div class="text-xl sm:text-3xl font-black text-emerald-600">${correctCount}</div>
             </div>
-            <div class="glass-effect p-4 rounded-2xl border-2 border-red-100">
-                <div class="flex items-center gap-2 mb-2">
-                    <div class="w-8 h-8 rounded-lg gradient-danger flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <div class="glass-effect p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-red-100">
+                <div class="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+                    <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-danger flex items-center justify-center">
+                        <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
                     </div>
-                    <span class="text-xs font-black text-slate-400 uppercase">Wrong</span>
+                    <span class="text-[10px] sm:text-xs font-black text-slate-400 uppercase">Wrong</span>
                 </div>
-                <div class="text-3xl font-black text-red-600">${punishmentCount}</div>
+                <div class="text-xl sm:text-3xl font-black text-red-600">${punishmentCount}</div>
             </div>
-            <div class="glass-effect p-4 rounded-2xl border-2 border-orange-100">
-                <div class="text-xs font-black text-slate-400 uppercase mb-1">Pending</div>
-                <div class="text-2xl font-black text-orange-600">${pendingCount}</div>
+            <div class="glass-effect p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-orange-100">
+                <div class="text-[10px] sm:text-xs font-black text-slate-400 uppercase mb-0.5 sm:mb-1">Pending</div>
+                <div class="text-lg sm:text-2xl font-black text-orange-600">${pendingCount}</div>
             </div>
-            <div class="glass-effect p-4 rounded-2xl border-2 border-slate-200">
-                <div class="text-xs font-black text-slate-400 uppercase mb-1">Completed</div>
-                <div class="text-2xl font-black text-slate-600">${completedCount}</div>
+            <div class="glass-effect p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-slate-200">
+                <div class="text-[10px] sm:text-xs font-black text-slate-400 uppercase mb-0.5 sm:mb-1">Completed</div>
+                <div class="text-lg sm:text-2xl font-black text-slate-600">${completedCount}</div>
             </div>
         `;
             listContainer.appendChild(statsDiv);
@@ -2148,26 +2148,26 @@
 
                 if (isCorrect) {
                     // Green styling for correct answers
-                    div.className = 'p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-emerald-100/50 border-2 border-emerald-200 hover:border-emerald-300 transition-all shadow-sm';
+                    div.className = 'p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-50 to-emerald-100/50 border-2 border-emerald-200 hover:border-emerald-300 transition-all shadow-sm';
                     div.innerHTML = `
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-xl gradient-success flex items-center justify-center flex-shrink-0 shadow-md">
-                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                    <div class="flex items-start gap-2.5 sm:gap-4">
+                        <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl gradient-success flex items-center justify-center flex-shrink-0 shadow-md">
+                            <svg class="w-4 h-4 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        <div class="flex-1">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="bg-emerald-600 text-white text-xs font-black px-2 py-1 rounded">#${h.originalIndex}</span>
-                                <span class="font-black text-emerald-800 text-lg">${h.name}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                                <span class="bg-emerald-600 text-white text-[10px] sm:text-xs font-black px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">#${h.originalIndex}</span>
+                                <span class="font-black text-emerald-800 text-sm sm:text-lg break-words">${h.name}</span>
                             </div>
-                            <div class="bg-white/80 p-3 rounded-xl border border-emerald-200 text-sm text-slate-700 mb-2">
-                                <span class="font-bold text-xs text-emerald-600 uppercase block mb-1">Question</span>
+                            <div class="bg-white/80 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-emerald-200 text-xs sm:text-sm text-slate-700 mb-1.5 sm:mb-2 break-words">
+                                <span class="font-bold text-[10px] sm:text-xs text-emerald-600 uppercase block mb-0.5 sm:mb-1">Question</span>
                                 ${h.question || 'No question recorded'}
                             </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs text-emerald-600 font-bold uppercase tracking-wider">✓ Correct Answer</span>
-                                <span class="text-xs text-slate-400">${new Date(h.date).toLocaleString()}</span>
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                                <span class="text-[10px] sm:text-xs text-emerald-600 font-bold uppercase tracking-wider">✓ Correct Answer</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400">${new Date(h.date).toLocaleString()}</span>
                             </div>
                         </div>
                     </div>
@@ -2175,45 +2175,45 @@
                 } else {
                     // Red/Orange styling for punishments
                     const punishmentColor = isPending ? 'orange' : 'slate';
-                    div.className = `p-5 rounded-2xl bg-gradient-to-r from-${punishmentColor}-50 to-${punishmentColor}-100/30 border-2 border-${punishmentColor}-200 hover:border-${punishmentColor}-300 transition-all shadow-sm`;
+                    div.className = `p-2.5 sm:p-5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-${punishmentColor}-50 to-${punishmentColor}-100/30 border-2 border-${punishmentColor}-200 hover:border-${punishmentColor}-300 transition-all shadow-sm`;
                     div.innerHTML = `
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-xl ${isPending ? 'gradient-danger' : 'bg-slate-400'} flex items-center justify-center flex-shrink-0 shadow-md">
-                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                    <div class="flex items-start gap-2.5 sm:gap-4">
+                        <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl ${isPending ? 'gradient-danger' : 'bg-slate-400'} flex items-center justify-center flex-shrink-0 shadow-md">
+                            <svg class="w-4 h-4 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
                         </div>
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between mb-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="bg-slate-600 text-white text-xs font-black px-2 py-1 rounded">#${h.originalIndex}</span>
-                                    <span class="font-black text-slate-800 text-lg">${h.name}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-start justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="bg-slate-600 text-white text-[10px] sm:text-xs font-black px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">#${h.originalIndex}</span>
+                                    <span class="font-black text-slate-800 text-sm sm:text-lg break-words">${h.name}</span>
                                 </div>
-                                <div class="text-right">
-                                    <div class="text-xs font-bold text-slate-400 uppercase">Count</div>
-                                    <div class="text-2xl font-black ${isPending ? 'text-red-500' : 'text-slate-600'}">${h.count}</div>
+                                <div class="text-right flex-shrink-0">
+                                    <div class="text-[9px] sm:text-xs font-bold text-slate-400 uppercase">Count</div>
+                                    <div class="text-base sm:text-2xl font-black ${isPending ? 'text-red-500' : 'text-slate-600'} leading-none">${h.count}</div>
                                 </div>
                             </div>
-                            <div class="bg-white/80 p-3 rounded-xl border border-slate-200 text-sm text-slate-700 mb-2">
-                                <span class="font-bold text-xs text-slate-400 uppercase block mb-1">Question</span>
+                            <div class="bg-white/80 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 mb-1.5 sm:mb-2 break-words">
+                                <span class="font-bold text-[10px] sm:text-xs text-slate-400 uppercase block mb-0.5 sm:mb-1">Question</span>
                                 ${h.question || 'No question recorded'}
                             </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold uppercase tracking-wider ${isPending ? 'text-orange-600' : 'text-slate-500'}">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isPending ? 'text-orange-600' : 'text-slate-500'}">
                                     ${isPending ? '⏳ Pending' : '✓ Completed'}
                                 </span>
-                                <div class="flex items-center gap-3">
+                                <div class="flex flex-wrap items-center gap-1.5 sm:gap-3">
                                     ${isPending ? `
                                         <button onclick="App.completePunishment('${this.historyStudentId}', '${h.id}')" 
-                                            class="px-4 py-2 rounded-xl gradient-success text-white font-bold text-xs hover:shadow-lg active:scale-95 transition-all flex items-center gap-2">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                                            class="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl gradient-success text-white font-bold text-[11px] sm:text-xs hover:shadow-lg active:scale-95 transition-all flex items-center gap-1 sm:gap-2">
+                                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
                                                 <polyline points="20 6 9 17 4 12"></polyline>
                                             </svg>
                                             Mark Done
                                         </button>
                                     ` : ''}
-                                    <span class="text-xs text-slate-400">${new Date(h.date).toLocaleString()}</span>
+                                    <span class="text-[10px] sm:text-xs text-slate-400">${new Date(h.date).toLocaleString()}</span>
                                 </div>
                             </div>
                         </div>
@@ -2237,7 +2237,7 @@
             ul.innerHTML = '';
             DataManager.getSets().forEach(s => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100';
+                li.className = 'flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-3 bg-slate-50 p-2.5 sm:p-4 rounded-xl border border-slate-100';
 
                 // Ensure allowRepeat has a proper boolean value (default to true for OFF button)
                 if (s.allowRepeat === undefined || s.allowRepeat === null) {
@@ -2257,11 +2257,11 @@
                     : 'Click to turn ON - allow repeated questions';
 
                 li.innerHTML = `
-                <span class="font-medium">${s.name} <span class="text-slate-400 text-sm">(${s.questions.length})</span></span> 
-                <div class="flex gap-2 items-center">
-                    <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                <span class="font-bold text-sm sm:text-base break-words min-w-0">${s.name} <span class="text-slate-400 text-xs sm:text-sm font-medium">(${s.questions.length})</span></span> 
+                <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center">
+                    <div class="flex gap-1 bg-slate-100 p-0.5 sm:p-1 rounded-lg">
                         <button 
-                            class="px-3 py-1.5 rounded-md text-xs font-black transition-all ${isRepeatOn
+                            class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-black transition-all ${isRepeatOn
                         ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md'
                         : 'bg-white text-slate-500'
                     }" 
@@ -2270,7 +2270,7 @@
                             🔁 ON
                         </button>
                         <button 
-                            class="px-3 py-1.5 rounded-md text-xs font-black transition-all ${!isRepeatOn
+                            class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-black transition-all ${!isRepeatOn
                         ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-md'
                         : 'bg-white text-slate-500'
                     }" 
@@ -2279,8 +2279,8 @@
                             🎯 OFF
                         </button>
                     </div>
-                    <button class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-sm hover:border-primary" onclick="App.editSet('${s.id}')">Edit</button> 
-                    <button class="px-3 py-1 bg-red-100 text-red-600 rounded-lg text-sm hover:bg-red-200" onclick="App.deleteSet('${s.id}')">Del</button>
+                    <button class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-semibold hover:border-primary" onclick="App.editSet('${s.id}')">Edit</button> 
+                    <button class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-red-100 text-red-600 rounded-lg text-xs sm:text-sm font-semibold hover:bg-red-200" onclick="App.deleteSet('${s.id}')">Del</button>
                 </div>
             `;
                 ul.appendChild(li);
@@ -2456,21 +2456,21 @@
             set.questions.forEach((q, idx) => {
                 const li = document.createElement('li');
                 const isMCQ = q.type === 'mcq';
-                li.className = 'flex justify-between items-center gap-3 bg-white p-3 rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-all';
+                li.className = 'flex justify-between items-center gap-1.5 sm:gap-3 bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-all';
 
                 const badge = isMCQ ?
-                    '<span class="px-2 py-1 rounded-lg text-xs font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white">🎯 MCQ</span>' :
-                    '<span class="px-2 py-1 rounded-lg text-xs font-black bg-slate-200 text-slate-600">📝 TEXT</span>';
+                    '<span class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white flex-shrink-0">🎯 MCQ</span>' :
+                    '<span class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black bg-slate-200 text-slate-600 flex-shrink-0">📝 TEXT</span>';
 
                 li.innerHTML = `
                 ${badge}
-                <span class="text-sm font-medium text-slate-700 truncate flex-1">${q.text}</span>
-                <div class="flex gap-2">
-                    <button class="p-1.5 rounded-lg text-blue-400 hover:bg-blue-50 hover:text-blue-600 font-bold transition-all" onclick="App.editQuestion(${idx})">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                <span class="text-xs sm:text-sm font-medium text-slate-700 truncate flex-1 min-w-0">${q.text}</span>
+                <div class="flex gap-0.5 sm:gap-2 flex-shrink-0">
+                    <button class="p-1 sm:p-1.5 rounded-lg text-blue-400 hover:bg-blue-50 hover:text-blue-600 font-bold transition-all" onclick="App.editQuestion(${idx})">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
                     </button>
-                    <button class="p-1.5 rounded-lg text-red-400 hover:bg-red-50 hover:text-red-600 font-bold transition-all" onclick="App.deleteQuestion(${idx})">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    <button class="p-1 sm:p-1.5 rounded-lg text-red-400 hover:bg-red-50 hover:text-red-600 font-bold transition-all" onclick="App.deleteQuestion(${idx})">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
             `;
@@ -2606,8 +2606,8 @@
             ul.innerHTML = '';
             DataManager.getPunishments().forEach(p => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100';
-                li.innerHTML = `<span>${p.name} <span class="bg-slate-200 text-xs px-2 py-0.5 rounded-full">${p.min}-${p.max}</span></span> <button class="text-red-400 hover:text-red-600 text-sm" onclick="App.deletePunishment('${p.id}')">Del</button>`;
+                li.className = 'flex justify-between items-center gap-2 bg-slate-50 p-2.5 sm:p-3 rounded-lg border border-slate-100';
+                li.innerHTML = `<span class="min-w-0 break-words text-sm sm:text-base">${p.name} <span class="bg-slate-200 text-[10px] sm:text-xs px-1.5 py-0.5 sm:px-2 rounded-full whitespace-nowrap">${p.min}-${p.max}</span></span> <button class="text-red-400 hover:text-red-600 text-xs sm:text-sm font-bold flex-shrink-0 px-2 py-1" onclick="App.deletePunishment('${p.id}')">Del</button>`;
                 ul.appendChild(li);
             });
         },

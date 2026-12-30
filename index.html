@@ -3,13 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#667eea">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="logo.png">
     <title>AL GAME</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -196,32 +196,33 @@
     </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-4">
+<body class="min-h-[100dvh] flex items-center justify-center p-0 sm:p-4 overflow-x-hidden">
 
-    <div id="app" class="w-full max-w-6xl h-[95vh] glass-effect rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div id="app" class="w-full max-w-6xl h-[100dvh] sm:h-[95vh] glass-effect rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col">
 
         <!-- Modern Header with Gradient -->
         <header id="main-header"
-            class="gradient-primary text-white px-8 py-6 flex justify-between items-center shadow-lg">
-            <div class="flex items-center gap-4">
+            class="gradient-primary text-white px-2.5 py-2 sm:px-8 sm:py-6 flex flex-wrap justify-between items-center gap-1.5 sm:gap-4 shadow-lg flex-shrink-0">
+            <div class="flex items-center gap-2 sm:gap-4 min-w-0">
                 <button id="btn-home"
-                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all backdrop-blur-sm overflow-hidden">
-                    <img src="logo.png" alt="Logo" class="w-10 h-10 object-cover rounded-lg">
+                    class="p-1 sm:p-2 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all backdrop-blur-sm overflow-hidden flex-shrink-0">
+                    <img src="logo.png" alt="Logo" class="w-7 h-7 sm:w-10 sm:h-10 object-cover rounded-md sm:rounded-lg">
                 </button>
-                <div>
-                    <h1 class="text-3xl font-black tracking-tight">AL GAME</h1>
-                    <p class="text-xs text-white/70 font-medium">www.madrasa@badriyya.com</p>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-3xl font-black tracking-tight leading-tight truncate">AL GAME</h1>
+                    <p class="hidden sm:block text-xs text-white/70 font-medium truncate">www.madrasa@badriyya.com</p>
                 </div>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 sm:gap-3 flex-shrink-0">
                 <button id="btn-sound-toggle"
-                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
-                    <svg id="icon-sound-on" class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    title="Toggle Sound">
+                    <svg id="icon-sound-on" class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
                         fill="none">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                     </svg>
-                    <svg id="icon-sound-off" class="w-7 h-7 hidden" viewBox="0 0 24 24" stroke="currentColor"
+                    <svg id="icon-sound-off" class="w-4 h-4 sm:w-7 sm:h-7 hidden" viewBox="0 0 24 24" stroke="currentColor"
                         stroke-width="2.5" fill="none">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <line x1="23" y1="9" x2="17" y2="15"></line>
@@ -229,9 +230,9 @@
                     </svg>
                 </button>
                 <button id="btn-sync-data"
-                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
                     title="Sync with Cloud">
-                    <svg id="icon-sync" class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                    <svg id="icon-sync" class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
                         fill="none">
                         <path d="M23 4v6h-6"></path>
                         <path d="M1 20v-6h6"></path>
@@ -239,15 +240,17 @@
                     </svg>
                 </button>
                 <button id="btn-global-history"
-                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    title="Activity History">
+                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                     </svg>
                 </button>
                 <button id="btn-dashboard"
-                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all">
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    title="Rankings">
+                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
                         <path d="M3 3v18h18"></path>
                         <path d="M18 17V9"></path>
                         <path d="M13 17V5"></path>
@@ -255,17 +258,18 @@
                     </svg>
                 </button>
                 <button id="btn-install-app"
-                    class="hidden p-3 rounded-xl bg-emerald-500/90 hover:bg-emerald-600 active:scale-95 transition-all shadow-lg animate-pulse">
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                    class="hidden p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-emerald-500/90 hover:bg-emerald-600 active:scale-95 transition-all shadow-lg animate-pulse"
+                    title="Install App">
+                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
                 </button>
                 <button id="btn-admin"
-                    class="p-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
                     title="Settings">
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
                         <circle cx="12" cy="12" r="3"></circle>
                         <path
                             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
@@ -280,40 +284,40 @@
             class="flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 to-slate-100 hide-scrollbar">
 
             <!-- View: Home -->
-            <section id="view-home" class="view p-8 space-y-8">
-                <div class="text-center mb-8 animate-slide-in">
-                    <h2 class="text-4xl font-black text-transparent bg-clip-text gradient-primary mb-2">Choose Your
+            <section id="view-home" class="view p-3 sm:p-8 space-y-3 sm:space-y-8">
+                <div class="text-center mb-2 sm:mb-8 animate-slide-in">
+                    <h2 class="text-xl sm:text-4xl font-black text-transparent bg-clip-text gradient-primary mb-0.5 sm:mb-2">Choose Your
                         Class</h2>
-                    <p class="text-slate-500 font-medium">Select a class to begin the quiz</p>
+                    <p class="text-xs sm:text-base text-slate-500 font-medium">Select a class to begin the quiz</p>
                 </div>
-                <div id="class-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div id="class-list-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
                     <!-- Classes Injected -->
                 </div>
                 <div id="no-classes-msg"
-                    class="hidden flex flex-col items-center justify-center py-24 text-slate-400 animate-slide-in">
-                    <div class="w-24 h-24 rounded-full bg-slate-200 flex items-center justify-center mb-6">
-                        <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    class="hidden flex flex-col items-center justify-center py-12 sm:py-24 text-slate-400 animate-slide-in text-center px-4">
+                    <div class="w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-slate-200 flex items-center justify-center mb-4 sm:mb-6">
+                        <svg class="w-8 h-8 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                             <line x1="9" y1="3" x2="9" y2="21"></line>
                         </svg>
                     </div>
-                    <p class="text-xl font-bold text-slate-600 mb-2">No Classes Yet</p>
-                    <p class="text-sm text-slate-400">Head to Settings to create your first class</p>
+                    <p class="text-base sm:text-xl font-bold text-slate-600 mb-1 sm:mb-2">No Classes Yet</p>
+                    <p class="text-xs sm:text-sm text-slate-400">Head to Settings to create your first class</p>
                 </div>
             </section>
 
             <!-- View: Class Detail -->
-            <section id="view-class-detail" class="view hidden p-8 space-y-8">
+            <section id="view-class-detail" class="view hidden p-3 sm:p-8 space-y-3 sm:space-y-8">
                 <div
-                    class="glass-effect rounded-3xl p-8 shadow-xl border-2 border-white sticky top-4 z-10 animate-slide-in">
-                    <div class="flex flex-col gap-6">
+                    class="glass-effect rounded-xl sm:rounded-3xl p-3 sm:p-8 shadow-xl border-2 border-white sticky top-1 sm:top-4 z-10 animate-slide-in">
+                    <div class="flex flex-col gap-2 sm:gap-6">
                         <h2 id="class-detail-title"
-                            class="text-4xl font-black text-transparent bg-clip-text gradient-primary">Class Name</h2>
+                            class="text-lg sm:text-4xl font-black text-transparent bg-clip-text gradient-primary">Class Name</h2>
 
-                        <div class="mt-6">
+                        <div class="mt-0.5 sm:mt-6">
                             <label
-                                class="text-sm font-black text-slate-500 uppercase tracking-wider mb-3 block flex items-center gap-2">
-                                <svg class="w-5 h-5 text-primary-600" viewBox="0 0 24 24" fill="none"
+                                class="text-[11px] sm:text-sm font-black text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-3 block flex items-center gap-1.5 sm:gap-2">
+                                <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-primary-600" viewBox="0 0 24 24" fill="none"
                                     stroke="currentColor" stroke-width="2.5">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
@@ -322,21 +326,21 @@
                                 Question Set
                             </label>
                             <select id="select-question-set"
-                                class="w-full p-5 rounded-2xl border-2 border-slate-300 bg-white font-bold text-slate-800 text-xl focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-100 shadow-sm hover:shadow-md hover:hover:border-slate-400 transition-all cursor-pointer appearance-none"
-                                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23475569%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 1.25rem center; background-size: 1.5rem; padding-right: 4rem;">
+                                class="w-full p-2.5 sm:p-5 rounded-lg sm:rounded-2xl border-2 border-slate-300 bg-white font-bold text-slate-800 text-sm sm:text-xl focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-100 shadow-sm hover:shadow-md hover:border-slate-400 transition-all cursor-pointer appearance-none"
+                                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23475569%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.1rem; padding-right: 2.5rem;">
                                 <option value="" disabled selected>Choose a question set...</option>
                             </select>
                         </div>
                     </div>
                 </div>
                 <div>
-                    <h3 class="text-xl font-bold text-slate-700 mb-4 flex items-center gap-2">
+                    <h3 class="text-sm sm:text-xl font-bold text-slate-700 mb-2 sm:mb-4 flex items-center gap-2">
                         <span
-                            class="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-white text-sm">👥</span>
+                            class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-primary flex items-center justify-center text-white text-[11px] sm:text-sm">👥</span>
                         Select Student
                     </h3>
                     <div id="student-list-grid"
-                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-6">
                         <!-- Students Injected -->
                     </div>
                 </div>
@@ -354,29 +358,29 @@
                 </div>
 
                 <!-- Top Header -->
-                <div class="relative z-20 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 shadow-sm">
-                    <div class="flex justify-between items-center p-4 md:p-5 max-w-7xl mx-auto">
+                <div class="relative z-20 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 shadow-sm flex-shrink-0">
+                    <div class="flex justify-between items-center gap-2 p-2 sm:p-4 md:p-5 max-w-7xl mx-auto">
                         <!-- Student Card -->
                         <div
-                            class="flex items-center gap-3 bg-white rounded-xl px-4 py-2.5 shadow-md border border-slate-200">
-                            <div class="relative">
+                            class="flex items-center gap-2 sm:gap-3 bg-white rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-4 sm:py-2.5 shadow-md border border-slate-200 min-w-0">
+                            <div class="relative flex-shrink-0">
                                 <img id="quiz-student-photo" src=""
-                                    class="w-12 h-12 rounded-full object-cover ring-2 ring-blue-500/20">
+                                    class="w-8 h-8 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-blue-500/20">
                                 <div
-                                    class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white">
+                                    class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-4 sm:h-4 bg-emerald-500 rounded-full border-2 border-white">
                                 </div>
                             </div>
-                            <div>
-                                <h3 id="quiz-student-name" class="font-bold text-slate-800 text-base">Student</h3>
-                                <div id="quiz-student-stats" class="text-xs font-medium text-slate-500">0 Punishments
+                            <div class="min-w-0">
+                                <h3 id="quiz-student-name" class="font-bold text-slate-800 text-xs sm:text-base truncate leading-tight">Student</h3>
+                                <div id="quiz-student-stats" class="text-[10px] sm:text-xs font-medium text-slate-500 truncate">0 Punishments
                                 </div>
                             </div>
                         </div>
 
                         <!-- Exit Button -->
                         <button onclick="App.confirmExitQuiz()"
-                            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white font-bold transition-all shadow-md hover:shadow-lg border border-red-200 hover:border-red-500">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            class="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white font-bold transition-all shadow-md hover:shadow-lg border border-red-200 hover:border-red-500 flex-shrink-0">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 stroke-width="2.5">
                                 <path d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
@@ -386,101 +390,101 @@
                 </div>
 
                 <!-- Main Content Area -->
-                <div class="relative flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-auto">
+                <div class="relative flex-1 flex flex-col items-center justify-center p-2.5 sm:p-4 md:p-8 overflow-auto">
                     <div class="w-full max-w-6xl">
                         <!-- Cards Grid -->
                         <div id="question-cards-container"
-                            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6 mb-6">
+                            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4 md:gap-6 mb-2 sm:mb-6 justify-items-center">
                             <!-- Cards injected here -->
                         </div>
 
                         <!-- Question Overlay -->
                         <h2 id="question-text"
-                            class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl text-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 z-30 px-6 py-8 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border-2 border-slate-200 animate-zoom-in">
+                            class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-4xl text-center text-lg sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 z-30 px-4 py-5 sm:px-6 sm:py-8 bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-slate-200 animate-zoom-in">
                             Question
                         </h2>
                     </div>
                 </div>
 
                 <!-- Answer Section (Bottom) -->
-                <div class="relative z-30 bg-white/80 backdrop-blur-xl border-t border-slate-200/50 p-4 md:p-6">
+                <div class="relative z-30 bg-white/80 backdrop-blur-xl border-t border-slate-200/50 p-2.5 sm:p-4 md:p-6 flex-shrink-0">
                     <div class="max-w-5xl mx-auto">
                         <!-- MCQ Options -->
-                        <div id="mcq-answer-container" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div id="mcq-answer-container" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <button onclick="App.handleMCQAnswer(0)"
-                                class="mcq-option group bg-white hover:bg-blue-500 rounded-xl p-4 shadow-lg hover:shadow-xl border-2 border-blue-200 hover:border-blue-500 transition-all duration-200 active:scale-95">
-                                <div class="flex items-center gap-3">
+                                class="mcq-option group bg-white hover:bg-blue-500 rounded-lg sm:rounded-xl p-2.5 sm:p-4 shadow-md sm:shadow-lg hover:shadow-xl border-2 border-blue-200 hover:border-blue-500 transition-all duration-200 active:scale-95">
+                                <div class="flex items-center gap-2 sm:gap-3">
                                     <div
-                                        class="w-10 h-10 rounded-lg bg-blue-100 group-hover:bg-white/20 flex items-center justify-center font-black text-blue-600 group-hover:text-white transition-colors">
+                                        class="w-7 h-7 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-blue-100 group-hover:bg-white/20 flex items-center justify-center font-black text-xs sm:text-base text-blue-600 group-hover:text-white transition-colors flex-shrink-0">
                                         A</div>
                                     <span
-                                        class="option-text-0 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors">Option
+                                        class="option-text-0 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors break-words">Option
                                         A</span>
                                 </div>
                             </button>
                             <button onclick="App.handleMCQAnswer(1)"
-                                class="mcq-option group bg-white hover:bg-purple-500 rounded-xl p-4 shadow-lg hover:shadow-xl border-2 border-purple-200 hover:border-purple-500 transition-all duration-200 active:scale-95">
-                                <div class="flex items-center gap-3">
+                                class="mcq-option group bg-white hover:bg-purple-500 rounded-lg sm:rounded-xl p-2.5 sm:p-4 shadow-md sm:shadow-lg hover:shadow-xl border-2 border-purple-200 hover:border-purple-500 transition-all duration-200 active:scale-95">
+                                <div class="flex items-center gap-2 sm:gap-3">
                                     <div
-                                        class="w-10 h-10 rounded-lg bg-purple-100 group-hover:bg-white/20 flex items-center justify-center font-black text-purple-600 group-hover:text-white transition-colors">
+                                        class="w-7 h-7 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-purple-100 group-hover:bg-white/20 flex items-center justify-center font-black text-xs sm:text-base text-purple-600 group-hover:text-white transition-colors flex-shrink-0">
                                         B</div>
                                     <span
-                                        class="option-text-1 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors">Option
+                                        class="option-text-1 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors break-words">Option
                                         B</span>
                                 </div>
                             </button>
                             <button onclick="App.handleMCQAnswer(2)"
-                                class="mcq-option group bg-white hover:bg-pink-500 rounded-xl p-4 shadow-lg hover:shadow-xl border-2 border-pink-200 hover:border-pink-500 transition-all duration-200 active:scale-95">
-                                <div class="flex items-center gap-3">
+                                class="mcq-option group bg-white hover:bg-pink-500 rounded-lg sm:rounded-xl p-2.5 sm:p-4 shadow-md sm:shadow-lg hover:shadow-xl border-2 border-pink-200 hover:border-pink-500 transition-all duration-200 active:scale-95">
+                                <div class="flex items-center gap-2 sm:gap-3">
                                     <div
-                                        class="w-10 h-10 rounded-lg bg-pink-100 group-hover:bg-white/20 flex items-center justify-center font-black text-pink-600 group-hover:text-white transition-colors">
+                                        class="w-7 h-7 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-pink-100 group-hover:bg-white/20 flex items-center justify-center font-black text-xs sm:text-base text-pink-600 group-hover:text-white transition-colors flex-shrink-0">
                                         C</div>
                                     <span
-                                        class="option-text-2 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors">Option
+                                        class="option-text-2 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors break-words">Option
                                         C</span>
                                 </div>
                             </button>
                             <button onclick="App.handleMCQAnswer(3)"
-                                class="mcq-option group bg-white hover:bg-orange-500 rounded-xl p-4 shadow-lg hover:shadow-xl border-2 border-orange-200 hover:border-orange-500 transition-all duration-200 active:scale-95">
-                                <div class="flex items-center gap-3">
+                                class="mcq-option group bg-white hover:bg-orange-500 rounded-lg sm:rounded-xl p-2.5 sm:p-4 shadow-md sm:shadow-lg hover:shadow-xl border-2 border-orange-200 hover:border-orange-500 transition-all duration-200 active:scale-95">
+                                <div class="flex items-center gap-2 sm:gap-3">
                                     <div
-                                        class="w-10 h-10 rounded-lg bg-orange-100 group-hover:bg-white/20 flex items-center justify-center font-black text-orange-600 group-hover:text-white transition-colors">
+                                        class="w-7 h-7 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-orange-100 group-hover:bg-white/20 flex items-center justify-center font-black text-xs sm:text-base text-orange-600 group-hover:text-white transition-colors flex-shrink-0">
                                         D</div>
                                     <span
-                                        class="option-text-3 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors">Option
+                                        class="option-text-3 font-bold text-slate-700 group-hover:text-white text-left flex-1 transition-colors break-words">Option
                                         D</span>
                                 </div>
                             </button>
                         </div>
 
                         <!-- Text Answer Buttons -->
-                        <div id="active-question-display" class="hidden flex gap-3">
+                        <div id="active-question-display" class="hidden flex gap-2 sm:gap-3">
                             <button id="btn-answer-wrong"
-                                class="flex-1 bg-white hover:bg-red-500 rounded-xl py-5 shadow-lg hover:shadow-xl border-2 border-red-200 hover:border-red-500 transition-all duration-200 active:scale-95 group">
-                                <div class="flex items-center justify-center gap-3 text-red-600 group-hover:text-white">
+                                class="flex-1 bg-white hover:bg-red-500 rounded-lg sm:rounded-xl py-2.5 sm:py-5 shadow-md sm:shadow-lg hover:shadow-xl border-2 border-red-200 hover:border-red-500 transition-all duration-200 active:scale-95 group">
+                                <div class="flex items-center justify-center gap-1.5 sm:gap-3 text-red-600 group-hover:text-white">
                                     <div
-                                        class="w-10 h-10 rounded-full bg-red-100 group-hover:bg-white/20 flex items-center justify-center transition-colors">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-red-100 group-hover:bg-white/20 flex items-center justify-center transition-colors">
+                                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                             stroke-width="3">
                                             <line x1="18" y1="6" x2="6" y2="18"></line>
                                             <line x1="6" y1="6" x2="18" y2="18"></line>
                                         </svg>
                                     </div>
-                                    <span class="font-black text-xl">WRONG</span>
+                                    <span class="font-black text-sm sm:text-xl">WRONG</span>
                                 </div>
                             </button>
                             <button id="btn-answer-correct"
-                                class="flex-1 bg-white hover:bg-emerald-500 rounded-xl py-5 shadow-lg hover:shadow-xl border-2 border-emerald-200 hover:border-emerald-500 transition-all duration-200 active:scale-95 group">
+                                class="flex-1 bg-white hover:bg-emerald-500 rounded-lg sm:rounded-xl py-2.5 sm:py-5 shadow-md sm:shadow-lg hover:shadow-xl border-2 border-emerald-200 hover:border-emerald-500 transition-all duration-200 active:scale-95 group">
                                 <div
-                                    class="flex items-center justify-center gap-3 text-emerald-600 group-hover:text-white">
+                                    class="flex items-center justify-center gap-1.5 sm:gap-3 text-emerald-600 group-hover:text-white">
                                     <div
-                                        class="w-10 h-10 rounded-full bg-emerald-100 group-hover:bg-white/20 flex items-center justify-center transition-colors">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-emerald-100 group-hover:bg-white/20 flex items-center justify-center transition-colors">
+                                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                             stroke-width="3">
                                             <polyline points="20 6 9 17 4 12"></polyline>
                                         </svg>
                                     </div>
-                                    <span class="font-black text-xl">CORRECT</span>
+                                    <span class="font-black text-sm sm:text-xl">CORRECT</span>
                                 </div>
                             </button>
                         </div>
@@ -489,67 +493,67 @@
 
                 <!-- Punishment Phase Overlay -->
                 <div id="punishment-phase"
-                    class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-white p-6 animate-fade-in">
+                    class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-white p-3 sm:p-6 overflow-y-auto animate-fade-in">
                     <div id="question-phase" class="hidden"></div>
 
                     <!-- Decorative Background -->
                     <div
-                        class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-red-100/40 to-orange-100/40 rounded-full blur-3xl">
+                        class="absolute top-0 right-0 w-60 sm:w-96 h-60 sm:h-96 bg-gradient-to-bl from-red-100/40 to-orange-100/40 rounded-full blur-3xl pointer-events-none">
                     </div>
                     <div
-                        class="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-orange-100/40 to-red-100/40 rounded-full blur-3xl">
+                        class="absolute bottom-0 left-0 w-60 sm:w-96 h-60 sm:h-96 bg-gradient-to-tr from-orange-100/40 to-red-100/40 rounded-full blur-3xl pointer-events-none">
                     </div>
 
-                    <div class="relative z-10 w-full max-w-lg space-y-6">
+                    <div class="relative z-10 w-full max-w-lg space-y-3 sm:space-y-6 my-auto">
                         <!-- Header Badge -->
                         <div class="text-center">
                             <div
-                                class="inline-flex items-center gap-2 px-4 py-2 bg-red-50 border border-red-200 rounded-full">
-                                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-4 sm:py-2 bg-red-50 border border-red-200 rounded-full">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                     stroke-width="2.5">
                                     <path
                                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                 </svg>
-                                <span class="text-red-700 font-bold text-sm uppercase tracking-wide">Incorrect
+                                <span class="text-red-700 font-bold text-[10px] sm:text-sm uppercase tracking-wide">Incorrect
                                     Answer</span>
                             </div>
                         </div>
 
                         <!-- Title -->
                         <h2
-                            class="text-center text-5xl md:text-6xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
+                            class="text-center text-2xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
                             PUNISHMENT
                         </h2>
 
 
                         <!-- Punishment Flip Cards Container (Shows first) -->
-                        <div id="punishment-cards-container" class=""></div>
+                        <div id="punishment-cards-container" class="w-full"></div>
 
                         <!-- Punishment Result Display (Shows after card flip) -->
                         <div id="punishment-result-display"
-                            class="hidden bg-gradient-to-br from-slate-50 to-white rounded-2xl shadow-xl border-2 border-slate-200 p-4 md:p-8">
-                            <div class="flex flex-row gap-4 md:gap-8 items-center">
+                            class="hidden bg-gradient-to-br from-slate-50 to-white rounded-xl sm:rounded-2xl shadow-xl border-2 border-slate-200 p-3 sm:p-4 md:p-8">
+                            <div class="flex flex-row gap-2.5 sm:gap-4 md:gap-8 items-center">
                                 <!-- LEFT SIDE - Three Warning Icons (Vertical Stack) -->
-                                <div class="flex flex-col gap-3 md:gap-4 justify-center flex-shrink-0">
+                                <div class="flex flex-col gap-1.5 sm:gap-3 md:gap-4 justify-center flex-shrink-0">
                                     <div
-                                        class="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg">
-                                        <svg class="w-8 h-8 md:w-10 md:h-10 text-white" fill="none"
+                                        class="w-9 h-9 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-500 to-orange-500 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-lg">
+                                        <svg class="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                                             <path
                                                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                         </svg>
                                     </div>
                                     <div
-                                        class="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-400 to-orange-400 rounded-2xl flex items-center justify-center shadow-lg opacity-75">
-                                        <svg class="w-8 h-8 md:w-10 md:h-10 text-white" fill="none"
+                                        class="w-9 h-9 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-400 to-orange-400 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-lg opacity-75">
+                                        <svg class="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                                             <path
                                                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                         </svg>
                                     </div>
                                     <div
-                                        class="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-300 to-orange-300 rounded-2xl flex items-center justify-center shadow-lg opacity-50">
-                                        <svg class="w-8 h-8 md:w-10 md:h-10 text-white" fill="none"
+                                        class="w-9 h-9 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-300 to-orange-300 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-lg opacity-50">
+                                        <svg class="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                                             <path
                                                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -558,24 +562,24 @@
                                 </div>
 
                                 <!-- RIGHT SIDE - Content -->
-                                <div class="flex-1 space-y-4 md:space-y-6 text-left min-w-0">
+                                <div class="flex-1 space-y-2 sm:space-y-4 md:space-y-6 text-left min-w-0">
                                     <!-- Punishment Name -->
                                     <div>
-                                        <div class="text-xs text-slate-500 font-bold uppercase tracking-widest mb-2">
+                                        <div class="text-[9px] sm:text-xs text-slate-500 font-bold uppercase tracking-widest mb-0.5 sm:mb-2">
                                             Task
                                         </div>
                                         <h3 id="punishment-name-display"
-                                            class="text-2xl md:text-4xl font-black text-slate-800 uppercase leading-tight break-words">
+                                            class="text-base sm:text-2xl md:text-4xl font-black text-slate-800 uppercase leading-tight break-words">
                                             ...
                                         </h3>
                                     </div>
 
                                     <!-- Divider -->
-                                    <div class="flex items-center gap-3 md:gap-4">
+                                    <div class="flex items-center gap-2 sm:gap-3 md:gap-4">
                                         <div
                                             class="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-slate-300">
                                         </div>
-                                        <svg class="w-4 h-4 md:w-5 md:h-5 text-slate-400 flex-shrink-0" fill="none"
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-slate-400 flex-shrink-0" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                             <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
@@ -585,18 +589,18 @@
                                     </div>
 
                                     <!-- Count Display -->
-                                    <div class="bg-white rounded-xl p-4 md:p-6 border-2 border-slate-200 shadow-inner">
-                                        <div class="flex items-center justify-start gap-4 md:gap-6">
+                                    <div class="bg-white rounded-lg sm:rounded-xl p-2.5 sm:p-4 md:p-6 border-2 border-slate-200 shadow-inner">
+                                        <div class="flex items-baseline justify-start gap-2 sm:gap-4 md:gap-6 flex-wrap">
                                             <div>
                                                 <div
-                                                    class="text-xs text-slate-500 font-bold uppercase tracking-widest mb-1">
+                                                    class="text-[9px] sm:text-xs text-slate-500 font-bold uppercase tracking-widest mb-0.5 sm:mb-1">
                                                     Repetitions</div>
                                                 <div id="punishment-count-display"
-                                                    class="text-5xl md:text-7xl font-black bg-gradient-to-b from-red-600 to-orange-600 bg-clip-text text-transparent leading-none">
+                                                    class="text-3xl sm:text-5xl md:text-7xl font-black bg-gradient-to-b from-red-600 to-orange-600 bg-clip-text text-transparent leading-none">
                                                     0
                                                 </div>
                                             </div>
-                                            <div class="text-xl md:text-2xl text-slate-400 font-bold">times</div>
+                                            <div class="text-sm sm:text-xl md:text-2xl text-slate-400 font-bold">times</div>
                                         </div>
                                     </div>
                                 </div>
@@ -604,11 +608,11 @@
                         </div>
 
                         <!-- Action Button -->
-                        <div id="punishment-action-area" class="pt-2">
+                        <div id="punishment-action-area" class="pt-0.5 sm:pt-2">
                             <button id="btn-confirm-punishment"
-                                class="w-full py-5 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-black text-lg shadow-lg hover:shadow-xl active:scale-95 transition-all flex items-center justify-center gap-3">
+                                class="w-full py-3 sm:py-5 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-black text-sm sm:text-lg shadow-lg hover:shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3">
                                 <span>Continue</span>
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                     stroke-width="3">
                                     <path d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                 </svg>
@@ -619,132 +623,132 @@
             </section>
 
             <!-- View: Admin -->
-            <section id="view-admin" class="view hidden p-8 space-y-6">
-                <div class="flex overflow-x-auto pb-3 gap-2 hide-scrollbar">
+            <section id="view-admin" class="view hidden p-2.5 sm:p-8 space-y-3 sm:space-y-6">
+                <div class="flex overflow-x-auto pb-1.5 sm:pb-3 gap-1.5 sm:gap-2 hide-scrollbar -mx-1 px-1">
                     <button
-                        class="tab-btn active px-6 py-3 rounded-xl font-bold text-white gradient-primary whitespace-nowrap transition-all shadow-md"
+                        class="tab-btn active px-3 py-1.5 sm:px-6 sm:py-3 text-xs sm:text-base rounded-lg sm:rounded-xl font-bold text-white gradient-primary whitespace-nowrap transition-all shadow-md"
                         data-tab="admin-classes">Classes</button>
                     <button
-                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        class="tab-btn px-3 py-1.5 sm:px-6 sm:py-3 text-xs sm:text-base rounded-lg sm:rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
                         data-tab="admin-students">Students</button>
                     <button
-                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        class="tab-btn px-3 py-1.5 sm:px-6 sm:py-3 text-xs sm:text-base rounded-lg sm:rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
                         data-tab="admin-questions">Questions</button>
                     <button
-                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        class="tab-btn px-3 py-1.5 sm:px-6 sm:py-3 text-xs sm:text-base rounded-lg sm:rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
                         data-tab="admin-punishments">Punishments</button>
                     <button
-                        class="tab-btn px-6 py-3 rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
+                        class="tab-btn px-3 py-1.5 sm:px-6 sm:py-3 text-xs sm:text-base rounded-lg sm:rounded-xl font-bold text-slate-600 bg-white hover:bg-slate-50 whitespace-nowrap transition-all"
                         data-tab="admin-settings">Settings</button>
                 </div>
 
-                <div class="glass-effect p-8 rounded-3xl shadow-xl border-2 border-white min-h-[500px]">
+                <div class="glass-effect p-3 sm:p-8 rounded-xl sm:rounded-3xl shadow-xl border-2 border-white min-h-[300px] sm:min-h-[500px]">
                     <!-- Admin Content Panes -->
-                    <div id="admin-classes" class="tab-pane active space-y-6">
-                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                    <div id="admin-classes" class="tab-pane active space-y-3 sm:space-y-6">
+                        <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-lg">📚</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-primary flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">📚</span>
                             Manage Classes
                         </h3>
-                        <div class="flex gap-3">
+                        <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
                             <input type="number" id="input-class-name" placeholder="Enter Class Number (1-10)" min="1"
                                 max="10"
-                                class="flex-1 p-4 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary-500 font-medium shadow-sm">
+                                class="flex-1 p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary-500 font-medium shadow-sm">
                             <button id="btn-add-class"
-                                class="gradient-primary text-white px-8 rounded-xl font-bold hover:shadow-lg active:scale-95 transition-all">Add
+                                class="gradient-primary text-white px-5 py-2.5 sm:px-8 sm:py-0 text-sm sm:text-base rounded-lg sm:rounded-xl font-bold hover:shadow-lg active:scale-95 transition-all">Add
                                 Class</button>
                         </div>
-                        <ul id="admin-class-list" class="space-y-3"></ul>
+                        <ul id="admin-class-list" class="space-y-2 sm:space-y-3"></ul>
                     </div>
 
-                    <div id="admin-students" class="tab-pane hidden space-y-6">
-                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                    <div id="admin-students" class="tab-pane hidden space-y-3 sm:space-y-6">
+                        <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-10 h-10 rounded-xl gradient-success flex items-center justify-center text-white text-lg">👥</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-success flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">👥</span>
                             Manage Students
                         </h3>
                         <select id="admin-select-class"
-                            class="w-full p-4 rounded-xl border-2 border-slate-200 bg-white font-semibold shadow-sm"></select>
-                        <div class="glass-effect p-6 rounded-2xl border-2 border-white space-y-4">
+                            class="w-full p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 bg-white font-semibold shadow-sm"></select>
+                        <div class="glass-effect p-3 sm:p-6 rounded-xl sm:rounded-2xl border-2 border-white space-y-2.5 sm:space-y-4">
                             <input type="text" id="input-student-name" placeholder="Student Name"
-                                class="p-4 rounded-xl border-2 border-slate-200 w-full font-medium shadow-sm">
-                            <div class="flex items-center gap-3">
+                                class="p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 w-full font-medium shadow-sm">
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-3">
                                 <label for="input-student-photo"
-                                    class="cursor-pointer bg-white border-2 border-dashed border-slate-300 text-slate-600 px-6 py-4 rounded-xl hover:bg-slate-50 font-bold flex-1 text-center transition-all shadow-sm">
+                                    class="cursor-pointer bg-white border-2 border-dashed border-slate-300 text-slate-600 px-3 py-2.5 sm:px-6 sm:py-4 text-xs sm:text-base rounded-lg sm:rounded-xl hover:bg-slate-50 font-bold flex-1 text-center transition-all shadow-sm">
                                     📷 Upload Photo
                                 </label>
                                 <input type="file" id="input-student-photo" accept="image/*" class="hidden">
-                                <span id="file-name-display" class="text-xs text-slate-400 truncate max-w-[120px]">No
+                                <span id="file-name-display" class="text-[11px] sm:text-xs text-slate-400 truncate text-center sm:text-left sm:max-w-[120px]">No
                                     file</span>
                             </div>
                             <button id="btn-add-student"
-                                class="gradient-success text-white py-4 rounded-xl font-bold w-full shadow-lg hover:shadow-xl transition-all">Add
+                                class="gradient-success text-white py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl font-bold w-full shadow-lg hover:shadow-xl transition-all">Add
                                 Student</button>
                         </div>
 
-                        <div class="mt-6">
-                            <h4 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-3">Student List
+                        <div class="mt-3 sm:mt-6">
+                            <h4 class="text-[10px] sm:text-sm font-black text-slate-400 uppercase tracking-widest mb-2 sm:mb-3">Student List
                                 (Click to View History)</h4>
-                            <ul id="admin-student-list" class="space-y-2 max-h-[400px] overflow-y-auto pr-2"></ul>
+                            <ul id="admin-student-list" class="space-y-1.5 sm:space-y-2 max-h-[380px] overflow-y-auto pr-1"></ul>
                         </div>
                     </div>
 
-                    <div id="admin-questions" class="tab-pane hidden space-y-6">
-                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                    <div id="admin-questions" class="tab-pane hidden space-y-3 sm:space-y-6">
+                        <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center text-white text-lg">❓</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-gold flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">❓</span>
                             Question Sets
                         </h3>
-                        <div class="flex gap-3">
+                        <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
                             <input type="text" id="input-set-name" placeholder="Set Name (e.g. Fiqh)"
-                                class="flex-1 p-4 rounded-xl border-2 border-slate-200 font-medium shadow-sm">
+                                class="flex-1 p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 font-medium shadow-sm">
                             <button id="btn-add-set"
-                                class="gradient-gold text-white px-8 rounded-xl font-bold hover:shadow-lg active:scale-95 transition-all">Create
+                                class="gradient-gold text-white px-5 py-2.5 sm:px-8 sm:py-0 text-sm sm:text-base rounded-lg sm:rounded-xl font-bold hover:shadow-lg active:scale-95 transition-all">Create
                                 Set</button>
                         </div>
                         <div id="old-editor-placeholder" class="hidden"></div>
-                        <ul id="admin-set-list" class="space-y-3 mt-6"></ul>
+                        <ul id="admin-set-list" class="space-y-2 sm:space-y-3 mt-3 sm:mt-6"></ul>
                     </div>
 
-                    <div id="admin-punishments" class="tab-pane hidden space-y-6">
-                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                    <div id="admin-punishments" class="tab-pane hidden space-y-3 sm:space-y-6">
+                        <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-10 h-10 rounded-xl gradient-danger flex items-center justify-center text-white text-lg">⚡</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-danger flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">⚡</span>
                             Punishment Configuration
                         </h3>
-                        <div class="glass-effect p-6 rounded-2xl border-l-4 border-red-500">
+                        <div class="glass-effect p-3 sm:p-6 rounded-xl sm:rounded-2xl border-l-4 border-red-500">
                             <input type="text" id="input-punishment-name" placeholder="Name (e.g. SubhanAllah)"
-                                class="w-full p-4 mb-3 rounded-xl border-2 border-slate-200 font-medium shadow-sm">
-                            <div class="flex gap-3">
+                                class="w-full p-2.5 sm:p-4 text-sm sm:text-base mb-2.5 sm:mb-3 rounded-lg sm:rounded-xl border-2 border-slate-200 font-medium shadow-sm">
+                            <div class="flex gap-2 sm:gap-3">
                                 <input type="number" id="input-punishment-min" placeholder="Min" value="5"
-                                    class="w-1/2 p-4 rounded-xl border-2 border-slate-200 font-bold shadow-sm">
+                                    class="w-1/2 p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 font-bold shadow-sm">
                                 <input type="number" id="input-punishment-max" placeholder="Max" value="20"
-                                    class="w-1/2 p-4 rounded-xl border-2 border-slate-200 font-bold shadow-sm">
+                                    class="w-1/2 p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 font-bold shadow-sm">
                             </div>
                             <button id="btn-add-punishment"
-                                class="w-full gradient-danger text-white py-4 rounded-xl mt-4 font-bold shadow-lg hover:shadow-xl transition-all">Add
+                                class="w-full gradient-danger text-white py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl mt-3 sm:mt-4 font-bold shadow-lg hover:shadow-xl transition-all">Add
                                 Punishment</button>
                         </div>
-                        <ul id="admin-punishment-list" class="space-y-3 mt-6"></ul>
+                        <ul id="admin-punishment-list" class="space-y-2 sm:space-y-3 mt-3 sm:mt-6"></ul>
                     </div>
 
-                    <div id="admin-settings" class="tab-pane hidden space-y-6">
-                        <h3 class="font-black text-2xl text-slate-800 flex items-center gap-3">
+                    <div id="admin-settings" class="tab-pane hidden space-y-3 sm:space-y-6">
+                        <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white text-lg">⚙️</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">⚙️</span>
                             App Settings
                         </h3>
                         <div
-                            class="flex items-center justify-between glass-effect p-6 rounded-2xl border-2 border-white">
-                            <label class="font-bold text-slate-700 text-lg">Cards to Deal:</label>
+                            class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 glass-effect p-3 sm:p-6 rounded-xl sm:rounded-2xl border-2 border-white">
+                            <label class="font-bold text-slate-700 text-sm sm:text-lg">Cards to Deal:</label>
                             <input type="number" id="setting-card-count" min="1" max="10" value="3"
-                                class="w-24 p-3 rounded-xl border-2 border-slate-200 text-center font-black text-xl shadow-sm">
+                                class="w-16 sm:w-24 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 border-slate-200 text-center font-black text-base sm:text-xl shadow-sm">
                         </div>
                         <hr class="border-slate-200">
-                        <div class="pt-4">
+                        <div class="pt-1 sm:pt-4">
                             <button id="btn-reset-data"
-                                class="w-full py-5 rounded-2xl border-4 border-red-200 bg-red-50 text-red-600 font-black text-lg hover:bg-red-100 transition-all flex items-center justify-center gap-3">
-                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                class="w-full py-3 sm:py-5 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-red-200 bg-red-50 text-red-600 font-black text-sm sm:text-lg hover:bg-red-100 transition-all flex items-center justify-center gap-2 sm:gap-3">
+                                <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2.5">
                                     <path
                                         d="M12 2v6m0 0l-3-3m3 3l3-3M12 14v6m0 0l-3-3m3 3l3-3M2 12h6m0 0L5 9m3 3l-3 3m8 0h6m0 0l-3-3m3 3l-3 3" />
@@ -757,118 +761,118 @@
             </section>
 
             <!-- View: Dashboard -->
-            <section id="view-dashboard" class="view hidden p-8 space-y-8">
-                <div class="text-center mb-8 animate-slide-in">
-                    <h2 class="text-5xl font-black text-transparent bg-clip-text gradient-primary mb-3">🏆 Student
+            <section id="view-dashboard" class="view hidden p-3 sm:p-8 space-y-3 sm:space-y-8">
+                <div class="text-center mb-2 sm:mb-8 animate-slide-in">
+                    <h2 class="text-xl sm:text-5xl font-black text-transparent bg-clip-text gradient-primary mb-1 sm:mb-3">🏆 Student
                         Rankings</h2>
-                    <p class="text-slate-600 font-semibold text-lg">Top performers across all classes</p>
+                    <p class="text-slate-600 font-semibold text-xs sm:text-lg">Top performers across all classes</p>
                 </div>
 
-                <div id="dashboard-content" class="space-y-6">
+                <div id="dashboard-content" class="space-y-2.5 sm:space-y-6">
                     <!-- Dashboard content will be injected here -->
                 </div>
             </section>
 
             <!-- View: Set Editor (Full Screen) -->
-            <div id="view-set-editor" class="view hidden h-full flex flex-col p-6 animate-slide-in">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
+            <div id="view-set-editor" class="view hidden md:h-full flex flex-col p-3 sm:p-6 animate-slide-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-6 flex-shrink-0">
+                    <div class="min-w-0">
                         <button onclick="App.renderAdmin()"
-                            class="flex items-center gap-2 text-slate-500 hover:text-slate-700 font-bold mb-2 transition-colors">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            class="flex items-center gap-1.5 sm:gap-2 text-slate-500 hover:text-slate-700 font-bold mb-0.5 sm:mb-2 transition-colors text-xs sm:text-base">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.5">
                                 <path d="M19 12H5M12 19l-7-7 7-7" />
                             </svg>
                             Back to Admin
                         </button>
-                        <h2 id="editor-set-name" class="text-3xl font-black text-slate-800">Editing Set</h2>
+                        <h2 id="editor-set-name" class="text-lg sm:text-3xl font-black text-slate-800 truncate">Editing Set</h2>
                     </div>
                     <button onclick="App.openBulkImportModal()"
-                        class="px-5 py-3 rounded-2xl bg-white border-2 border-primary-200 text-primary-600 font-bold hover:bg-primary-50 transition-all flex items-center gap-2 shadow-sm">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        class="w-full sm:w-auto justify-center px-3.5 py-2 sm:px-5 sm:py-3 rounded-lg sm:rounded-2xl bg-white border-2 border-primary-200 text-primary-600 font-bold hover:bg-primary-50 transition-all flex items-center gap-1.5 sm:gap-2 shadow-sm text-xs sm:text-base flex-shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <path d="M12 5v14M5 12h14"></path>
                         </svg>
                         Bulk Import (AI)
                     </button>
                 </div>
 
-                <div class="flex flex-col md:flex-row gap-6 h-full overflow-hidden flex-1">
+                <div class="flex flex-col md:flex-row gap-3 sm:gap-6 md:flex-1 md:overflow-hidden">
                     <!-- Question Form -->
                     <div
-                        class="md:w-5/12 bg-white p-6 rounded-3xl shadow-lg border border-slate-100 overflow-y-auto custom-scrollbar">
-                        <div class="mb-6">
-                            <label class="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wider">Question
+                        class="w-full md:w-5/12 bg-white p-3 sm:p-6 rounded-xl sm:rounded-3xl shadow-lg border border-slate-100 md:overflow-y-auto custom-scrollbar">
+                        <div class="mb-3.5 sm:mb-6">
+                            <label class="block text-xs sm:text-sm font-bold text-slate-400 mb-1.5 sm:mb-2 uppercase tracking-wider">Question
                                 Type</label>
-                            <div class="flex gap-2 p-1 bg-slate-100 rounded-xl">
+                            <div class="flex gap-1.5 sm:gap-2 p-1 bg-slate-100 rounded-lg sm:rounded-xl">
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="question-type" value="text" class="peer hidden" checked>
                                     <div
-                                        class="py-3 text-center text-sm font-bold text-slate-500 rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
+                                        class="py-2 sm:py-3 text-center text-xs sm:text-sm font-bold text-slate-500 rounded-md sm:rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
                                         📝 Text
                                     </div>
                                 </label>
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="question-type" value="mcq" class="peer hidden">
                                     <div
-                                        class="py-3 text-center text-sm font-bold text-slate-500 rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
+                                        class="py-2 sm:py-3 text-center text-xs sm:text-sm font-bold text-slate-500 rounded-md sm:rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
                                         🎯 MCQ
                                     </div>
                                 </label>
                             </div>
                         </div>
 
-                        <div class="mb-6">
-                            <label class="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wider">Question
+                        <div class="mb-3.5 sm:mb-6">
+                            <label class="block text-xs sm:text-sm font-bold text-slate-400 mb-1.5 sm:mb-2 uppercase tracking-wider">Question
                                 Text</label>
-                            <textarea id="input-question-text" rows="3"
-                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700 transition-colors"
+                            <textarea id="input-question-text" rows="2"
+                                class="w-full px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700 transition-colors"
                                 placeholder="Type question here..."></textarea>
                         </div>
 
                         <div id="mcq-options-container"
-                            class="hidden space-y-4 animate-fade-in border-t-2 border-slate-100 pt-6">
-                            <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider">MCQ
+                            class="hidden space-y-2.5 sm:space-y-4 animate-fade-in border-t-2 border-slate-100 pt-3.5 sm:pt-6">
+                            <label class="block text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-wider">MCQ
                                 Options</label>
-                            <div class="space-y-3">
-                                <div class="flex items-center gap-2 group">
+                            <div class="space-y-2 sm:space-y-3">
+                                <div class="flex items-center gap-1.5 sm:gap-2 group">
                                     <input type="radio" name="correct-option" value="0"
-                                        class="w-5 h-5 text-emerald-500 cursor-pointer">
+                                        class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 cursor-pointer flex-shrink-0">
                                     <span
-                                        class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-500 group-hover:bg-primary-50 transition-colors">A</span>
+                                        class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-md sm:rounded-lg bg-slate-100 font-bold text-xs sm:text-base text-slate-500 group-hover:bg-primary-50 transition-colors flex-shrink-0">A</span>
                                     <input id="option-0" type="text"
-                                        class="flex-1 px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
+                                        class="flex-1 min-w-0 px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
                                         placeholder="Option A">
                                 </div>
-                                <div class="flex items-center gap-2 group">
+                                <div class="flex items-center gap-1.5 sm:gap-2 group">
                                     <input type="radio" name="correct-option" value="1"
-                                        class="w-5 h-5 text-emerald-500 cursor-pointer">
+                                        class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 cursor-pointer flex-shrink-0">
                                     <span
-                                        class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-500 group-hover:bg-primary-50 transition-colors">B</span>
+                                        class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-md sm:rounded-lg bg-slate-100 font-bold text-xs sm:text-base text-slate-500 group-hover:bg-primary-50 transition-colors flex-shrink-0">B</span>
                                     <input id="option-1" type="text"
-                                        class="flex-1 px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
+                                        class="flex-1 min-w-0 px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
                                         placeholder="Option B">
                                 </div>
-                                <div class="flex items-center gap-2 group">
+                                <div class="flex items-center gap-1.5 sm:gap-2 group">
                                     <input type="radio" name="correct-option" value="2"
-                                        class="w-5 h-5 text-emerald-500 cursor-pointer">
+                                        class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 cursor-pointer flex-shrink-0">
                                     <span
-                                        class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-500 group-hover:bg-primary-50 transition-colors">C</span>
+                                        class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-md sm:rounded-lg bg-slate-100 font-bold text-xs sm:text-base text-slate-500 group-hover:bg-primary-50 transition-colors flex-shrink-0">C</span>
                                     <input id="option-2" type="text"
-                                        class="flex-1 px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
+                                        class="flex-1 min-w-0 px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
                                         placeholder="Option C (Optional)">
                                 </div>
-                                <div class="flex items-center gap-2 group">
+                                <div class="flex items-center gap-1.5 sm:gap-2 group">
                                     <input type="radio" name="correct-option" value="3"
-                                        class="w-5 h-5 text-emerald-500 cursor-pointer">
+                                        class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 cursor-pointer flex-shrink-0">
                                     <span
-                                        class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-500 group-hover:bg-primary-50 transition-colors">D</span>
+                                        class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-md sm:rounded-lg bg-slate-100 font-bold text-xs sm:text-base text-slate-500 group-hover:bg-primary-50 transition-colors flex-shrink-0">D</span>
                                     <input id="option-3" type="text"
-                                        class="flex-1 px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
+                                        class="flex-1 min-w-0 px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-medium text-slate-700"
                                         placeholder="Option D (Optional)">
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-400 font-medium px-2 flex items-center gap-1">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            <p class="text-[11px] sm:text-xs text-slate-400 font-medium px-1 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2">
                                     <circle cx="12" cy="12" r="10" />
                                     <line x1="12" y1="16" x2="12" y2="12" />
@@ -878,14 +882,14 @@
                             </p>
                         </div>
 
-                        <div class="mt-8 pt-6 border-t-2 border-slate-100 flex gap-3">
+                        <div class="mt-4 sm:mt-8 pt-3.5 sm:pt-6 border-t-2 border-slate-100 flex gap-2 sm:gap-3">
                             <button id="btn-cancel-edit-question"
-                                class="hidden px-6 py-4 rounded-xl bg-slate-100 text-slate-500 font-bold text-lg hover:bg-slate-200 active:scale-95 transition-all">
+                                class="hidden px-3.5 py-2.5 sm:px-6 sm:py-4 rounded-lg sm:rounded-xl bg-slate-100 text-slate-500 font-bold text-sm sm:text-lg hover:bg-slate-200 active:scale-95 transition-all">
                                 Cancel
                             </button>
                             <button id="btn-add-question" onclick="App.handleAdminAddQuestion()"
-                                class="flex-1 py-4 rounded-xl gradient-primary text-white font-bold text-lg shadow-xl hover:shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-2">
-                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                class="flex-1 py-2.5 sm:py-4 rounded-lg sm:rounded-xl gradient-primary text-white font-bold text-sm sm:text-lg shadow-xl hover:shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 sm:gap-2">
+                                <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="3">
                                     <line x1="12" y1="5" x2="12" y2="19"></line>
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -897,10 +901,10 @@
 
                     <!-- Questions List -->
                     <div
-                        class="flex-1 bg-slate-50/50 p-6 rounded-3xl border border-slate-200 overflow-y-auto custom-scrollbar flex flex-col">
-                        <div class="flex items-center justify-between mb-4 flex-shrink-0">
-                            <h3 class="font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        class="flex-1 bg-slate-50/50 p-3 sm:p-6 rounded-xl sm:rounded-3xl border border-slate-200 md:overflow-y-auto custom-scrollbar flex flex-col">
+                        <div class="flex items-center justify-between mb-3 sm:mb-4 flex-shrink-0">
+                            <h3 class="font-bold text-xs sm:text-base text-slate-400 uppercase tracking-wider flex items-center gap-1.5 sm:gap-2">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2.5">
                                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
@@ -908,10 +912,10 @@
                                 Questions
                             </h3>
                             <span id="question-count-badge"
-                                class="bg-white px-3 py-1 rounded-lg text-sm font-black text-slate-600 shadow-sm border border-slate-100">0
+                                class="bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md sm:rounded-lg text-xs sm:text-sm font-black text-slate-600 shadow-sm border border-slate-100">0
                                 Items</span>
                         </div>
-                        <ul id="admin-question-list" class="space-y-3 pb-4">
+                        <ul id="admin-question-list" class="space-y-2 sm:space-y-3 pb-3 sm:pb-4">
                             <!-- List Items -->
                         </ul>
                     </div>
@@ -919,42 +923,42 @@
             </div>
 
             <!-- View: Student Profile -->
-            <section id="view-student-profile" class="view hidden p-8 space-y-8">
-                <div class="flex items-center gap-4 mb-6">
+            <section id="view-student-profile" class="view hidden p-3 sm:p-8 space-y-3 sm:space-y-8">
+                <div class="flex items-center gap-2.5 sm:gap-4 mb-1 sm:mb-6">
                     <button id="btn-back-profile"
-                        class="text-primary-600 font-bold hover:bg-primary-50 px-5 py-3 rounded-xl transition-all flex items-center gap-2 shadow-sm">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        class="text-primary-600 font-bold hover:bg-primary-50 px-3 py-1.5 sm:px-5 sm:py-3 rounded-lg sm:rounded-xl transition-all flex items-center gap-1 sm:gap-2 shadow-sm text-xs sm:text-base">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <path d="M19 12H5M12 19l-7-7 7-7" />
                         </svg>
                         Back
                     </button>
-                    <h2 class="text-3xl font-black text-slate-800">Student Profile</h2>
+                    <h2 class="text-lg sm:text-3xl font-black text-slate-800 truncate">Student Profile</h2>
                 </div>
                 <div
-                    class="glass-effect p-10 rounded-3xl shadow-2xl border-2 border-white flex flex-col items-center text-center animate-slide-in">
-                    <div class="relative mb-6">
+                    class="glass-effect p-4 sm:p-10 rounded-xl sm:rounded-3xl shadow-2xl border-2 border-white flex flex-col items-center text-center animate-slide-in">
+                    <div class="relative mb-3 sm:mb-6">
                         <img id="profile-photo" src="" alt="Student"
-                            class="w-40 h-40 rounded-3xl object-cover border-4 border-white shadow-2xl">
+                            class="w-20 h-20 sm:w-40 sm:h-40 rounded-2xl sm:rounded-3xl object-cover border-4 border-white shadow-2xl">
                         <div
-                            class="absolute -bottom-3 -right-3 w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center text-white text-2xl shadow-xl">
+                            class="absolute -bottom-1.5 -right-1.5 sm:-bottom-3 sm:-right-3 w-8 h-8 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl gradient-primary flex items-center justify-center text-white text-sm sm:text-2xl shadow-xl">
                             🎓
                         </div>
                     </div>
-                    <h2 id="profile-name" class="text-4xl font-black text-slate-800 mb-8">Student Name</h2>
-                    <div class="glass-effect p-8 rounded-3xl w-full max-w-sm border-2 border-white shadow-lg">
-                        <span class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-2">Total
+                    <h2 id="profile-name" class="text-lg sm:text-4xl font-black text-slate-800 mb-3 sm:mb-8 break-words max-w-full">Student Name</h2>
+                    <div class="glass-effect p-3.5 sm:p-8 rounded-xl sm:rounded-3xl w-full max-w-sm border-2 border-white shadow-lg">
+                        <span class="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest block mb-0.5 sm:mb-2">Total
                             Punishments</span>
-                        <span class="text-7xl font-black text-transparent bg-clip-text gradient-danger"
+                        <span class="text-4xl sm:text-7xl font-black text-transparent bg-clip-text gradient-danger"
                             id="profile-total-punishments">0</span>
                     </div>
                 </div>
-                <div class="glass-effect p-8 rounded-3xl shadow-xl border-2 border-white">
-                    <h3 class="font-black text-2xl mb-6 text-slate-800 flex items-center gap-3">
+                <div class="glass-effect p-3 sm:p-8 rounded-xl sm:rounded-3xl shadow-xl border-2 border-white">
+                    <h3 class="font-black text-base sm:text-2xl mb-3 sm:mb-6 text-slate-800 flex items-center gap-2 sm:gap-3">
                         <span
-                            class="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-white text-sm">📊</span>
+                            class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-primary flex items-center justify-center text-white text-xs sm:text-sm">📊</span>
                         History
                     </h3>
-                    <ul id="profile-history-list" class="space-y-4"></ul>
+                    <ul id="profile-history-list" class="space-y-3 sm:space-y-4"></ul>
                 </div>
             </section>
         </main>
@@ -965,12 +969,12 @@
                 onclick="document.getElementById('modal-student-history').classList.add('hidden')"></div>
 
             <div
-                class="absolute bottom-0 left-0 right-0 md:top-1/2 md:bottom-auto md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 md:w-[700px] glass-effect rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] border-2 border-white">
+                class="absolute bottom-0 left-0 right-0 md:top-1/2 md:bottom-auto md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 md:w-[700px] glass-effect rounded-t-2xl md:rounded-3xl shadow-2xl flex flex-col max-h-[88dvh] border-2 border-white">
                 <div
-                    class="p-6 border-b-2 border-slate-100 flex justify-between items-center bg-gradient-to-r from-primary-50 to-transparent">
-                    <h2 id="history-modal-title" class="text-2xl font-black text-slate-800">Student History</h2>
-                    <button id="btn-close-history" class="p-2 rounded-xl hover:bg-white/50 transition-all">
-                        <svg class="w-6 h-6 text-slate-600" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                    class="p-3 sm:p-6 border-b-2 border-slate-100 flex justify-between items-center gap-2 bg-gradient-to-r from-primary-50 to-transparent">
+                    <h2 id="history-modal-title" class="text-base sm:text-2xl font-black text-slate-800 truncate">Student History</h2>
+                    <button id="btn-close-history" class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl hover:bg-white/50 transition-all flex-shrink-0">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-600" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
                             fill="none">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -978,41 +982,43 @@
                     </button>
                 </div>
 
-                <div class="p-6 bg-slate-50 border-b-2 border-slate-100">
-                    <div class="flex flex-wrap gap-3 items-end">
-                        <div class="flex-1 min-w-[140px]">
+                <div class="p-3 sm:p-6 bg-slate-50 border-b-2 border-slate-100">
+                    <div class="flex flex-wrap gap-2 sm:gap-3 items-end">
+                        <div class="flex-1 min-w-[120px]">
                             <label
-                                class="block text-xs font-black text-slate-500 mb-2 uppercase tracking-wider">From</label>
+                                class="block text-[10px] sm:text-xs font-black text-slate-500 mb-1 sm:mb-2 uppercase tracking-wider">From</label>
                             <input type="date" id="history-filter-start"
-                                class="w-full p-3 text-sm rounded-xl border-2 border-slate-200 shadow-sm font-medium">
+                                class="w-full p-2 sm:p-3 text-xs sm:text-sm rounded-lg sm:rounded-xl border-2 border-slate-200 shadow-sm font-medium">
                         </div>
-                        <div class="flex-1 min-w-[140px]">
+                        <div class="flex-1 min-w-[120px]">
                             <label
-                                class="block text-xs font-black text-slate-500 mb-2 uppercase tracking-wider">To</label>
+                                class="block text-[10px] sm:text-xs font-black text-slate-500 mb-1 sm:mb-2 uppercase tracking-wider">To</label>
                             <input type="date" id="history-filter-end"
-                                class="w-full p-3 text-sm rounded-xl border-2 border-slate-200 shadow-sm font-medium">
+                                class="w-full p-2 sm:p-3 text-xs sm:text-sm rounded-lg sm:rounded-xl border-2 border-slate-200 shadow-sm font-medium">
                         </div>
-                        <button id="btn-apply-filter"
-                            class="bg-slate-800 text-white px-6 py-3 rounded-xl text-sm font-bold h-[46px] shadow-md hover:shadow-lg active:scale-95 transition-all">Filter</button>
-                        <button id="btn-filter-today"
-                            class="bg-blue-600 text-white px-6 py-3 rounded-xl text-sm font-bold h-[46px] shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                            </svg>
-                            Today
-                        </button>
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button id="btn-apply-filter"
+                                class="flex-1 sm:flex-none bg-slate-800 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold h-[38px] sm:h-[46px] shadow-md hover:shadow-lg active:scale-95 transition-all">Filter</button>
+                            <button id="btn-filter-today"
+                                class="flex-1 sm:flex-none bg-blue-600 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold h-[38px] sm:h-[46px] shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5 sm:gap-2">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                                Today
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div id="admin-history-list" class="flex-1 overflow-y-auto p-6 space-y-4 bg-white min-h-[350px]">
+                <div id="admin-history-list" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-2.5 sm:space-y-4 bg-white min-h-[200px] sm:min-h-[350px]">
                     <!-- Items -->
                 </div>
 
                 <div
-                    class="p-5 border-t-2 border-slate-100 bg-gradient-to-r from-slate-50 to-transparent md:rounded-b-3xl text-center text-xs text-slate-400 font-medium">
+                    class="p-2.5 sm:p-5 border-t-2 border-slate-100 bg-gradient-to-r from-slate-50 to-transparent md:rounded-b-3xl text-center text-[10px] sm:text-xs text-slate-400 font-medium">
                     Activity records
                 </div>
             </div>
@@ -1026,22 +1032,22 @@
             onclick="App.closeGenericConfirm()"></div>
 
         <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md">
-            <div class="glass-effect rounded-3xl shadow-2xl border-2 border-white p-8 text-center animate-slide-in">
+            <div class="glass-effect rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-white p-5 sm:p-8 text-center animate-slide-in">
                 <div id="confirm-icon-container"
-                    class="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center">
+                    class="w-12 h-12 sm:w-20 sm:h-20 rounded-full mx-auto mb-3 sm:mb-6 flex items-center justify-center">
                     <!-- Icon will be injected -->
                 </div>
 
-                <h3 id="confirm-title" class="text-2xl font-black text-slate-800 mb-3">Confirm Action</h3>
-                <p id="confirm-message" class="text-slate-600 mb-8">Are you sure you want to proceed?</p>
+                <h3 id="confirm-title" class="text-base sm:text-2xl font-black text-slate-800 mb-1.5 sm:mb-3">Confirm Action</h3>
+                <p id="confirm-message" class="text-xs sm:text-base text-slate-600 mb-5 sm:mb-8 break-words">Are you sure you want to proceed?</p>
 
-                <div class="flex gap-3">
+                <div class="flex gap-2.5 sm:gap-3">
                     <button onclick="App.closeGenericConfirm()"
-                        class="flex-1 py-4 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 active:scale-95 transition-all">
+                        class="flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 active:scale-95 transition-all">
                         Cancel
                     </button>
                     <button id="confirm-action-btn" onclick="App.executeConfirmedAction()"
-                        class="flex-1 py-4 rounded-xl text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all">
+                        class="flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all">
                         Confirm
                     </button>
                 </div>
@@ -1055,25 +1061,25 @@
             onclick="App.closeConfirmModal()"></div>
 
         <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md">
-            <div class="glass-effect rounded-3xl shadow-2xl border-2 border-white p-8 text-center animate-slide-in">
-                <div class="w-20 h-20 rounded-full gradient-success mx-auto mb-6 flex items-center justify-center">
-                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            <div class="glass-effect rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-white p-5 sm:p-8 text-center animate-slide-in">
+                <div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full gradient-success mx-auto mb-3 sm:mb-6 flex items-center justify-center">
+                    <svg class="w-7 h-7 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                         stroke-width="3">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                 </div>
 
-                <h3 class="text-2xl font-black text-slate-800 mb-3">Mark as Completed?</h3>
-                <p class="text-slate-600 mb-2 font-semibold" id="confirm-punishment-name">Punishment Name</p>
-                <p class="text-slate-500 text-sm mb-8">Did you complete this punishment?</p>
+                <h3 class="text-base sm:text-2xl font-black text-slate-800 mb-1.5 sm:mb-3">Mark as Completed?</h3>
+                <p class="text-slate-600 mb-1 sm:mb-2 font-semibold text-xs sm:text-base break-words" id="confirm-punishment-name">Punishment Name</p>
+                <p class="text-slate-500 text-[11px] sm:text-sm mb-5 sm:mb-8">Did you complete this punishment?</p>
 
-                <div class="flex gap-3">
+                <div class="flex gap-2.5 sm:gap-3">
                     <button onclick="App.closeConfirmModal()"
-                        class="flex-1 py-4 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 active:scale-95 transition-all">
+                        class="flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 active:scale-95 transition-all">
                         Cancel
                     </button>
                     <button onclick="App.confirmCompletePunishment()"
-                        class="flex-1 py-4 rounded-xl gradient-success text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all">
+                        class="flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl gradient-success text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all">
                         Yes, Completed!
                     </button>
                 </div>
@@ -1083,47 +1089,47 @@
 
     <!-- Toast Notification -->
     <div id="toast"
-        class="fixed bottom-10 left-1/2 transform -translate-x-1/2 glass-effect border-2 border-white text-slate-800 px-8 py-4 rounded-2xl shadow-2xl z-50 hidden flex items-center gap-3 font-bold">
-        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+        class="fixed bottom-3 sm:bottom-10 left-1/2 transform -translate-x-1/2 w-[90%] max-w-md glass-effect border-2 border-white text-slate-800 px-4 py-2.5 sm:px-8 sm:py-4 rounded-xl sm:rounded-2xl shadow-2xl z-[110] hidden flex items-center justify-center gap-2 sm:gap-3 font-bold text-xs sm:text-base text-center">
+        <svg class="w-4 h-4 sm:w-6 sm:h-6 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
         </svg>
         <span id="toast-msg">Notification</span>
     </div>
 
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=4"></script>
 
     <!-- Bulk Import Modal -->
-    <div id="modal-bulk-import" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+    <div id="modal-bulk-import" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2.5 sm:p-4">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onclick="App.closeBulkImportModal()"></div>
-        <div class="relative w-full max-w-2xl">
+        <div class="relative w-full max-w-2xl max-h-[90dvh] flex flex-col">
             <div
-                class="glass-effect rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in">
-                <div class="gradient-primary p-6 flex items-center justify-between text-white">
-                    <h3 class="text-2xl font-black flex items-center gap-2">
+                class="glass-effect rounded-2xl sm:rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in flex flex-col max-h-[90dvh]">
+                <div class="gradient-primary p-3 sm:p-6 flex items-center justify-between text-white flex-shrink-0">
+                    <h3 class="text-base sm:text-2xl font-black flex items-center gap-2">
                         <span>🤖 AI Bulk Import</span>
                     </h3>
                     <button onclick="App.closeBulkImportModal()"
-                        class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all flex-shrink-0">
+                        <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <path d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
                 </div>
 
-                <div class="p-8 space-y-6">
-                    <div class="bg-blue-50/50 p-6 rounded-3xl border-2 border-blue-100 flex gap-4">
-                        <div class="text-3xl">💡</div>
-                        <div class="text-sm text-blue-800 leading-relaxed font-semibold">
+                <div class="p-3.5 sm:p-8 space-y-3 sm:space-y-6 overflow-y-auto">
+                    <div class="bg-blue-50/50 p-3 sm:p-6 rounded-xl sm:rounded-3xl border-2 border-blue-100 flex flex-col sm:flex-row gap-2 sm:gap-4">
+                        <div class="text-xl sm:text-3xl">💡</div>
+                        <div class="text-[11px] sm:text-sm text-blue-800 leading-relaxed font-semibold flex-1 min-w-0">
                             Format your text like this for the AI:<br>
-                            <div class="grid grid-cols-2 gap-3 mt-3">
-                                <div class="bg-white/80 p-3 rounded-xl font-mono text-[10px] border border-blue-200">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">
+                                <div class="bg-white/80 p-2.5 sm:p-3 rounded-lg sm:rounded-xl font-mono text-[10px] border border-blue-200">
                                     <span class="text-blue-500 font-bold block mb-1">MCQ Format:</span>
                                     [Q] Question text?<br>
                                     [A] Option 1<br>
                                     [B] *Correct Option<br>
                                     [C] Option 3
                                 </div>
-                                <div class="bg-white/80 p-3 rounded-xl font-mono text-[10px] border border-blue-200">
+                                <div class="bg-white/80 p-2.5 sm:p-3 rounded-lg sm:rounded-xl font-mono text-[10px] border border-blue-200">
                                     <span class="text-blue-500 font-bold block mb-1">Text Format:</span>
                                     [Q] Simple question text (no options)
                                 </div>
@@ -1131,15 +1137,15 @@
                         </div>
                     </div>
 
-                    <textarea id="bulk-import-input" rows="10"
-                        class="w-full p-6 rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 bg-slate-50 transition-all custom-scrollbar shadow-inner"
+                    <textarea id="bulk-import-input" rows="5"
+                        class="w-full p-3 sm:p-6 text-sm sm:text-base rounded-xl sm:rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 bg-slate-50 transition-all custom-scrollbar shadow-inner"
                         placeholder="Paste your questions here..."></textarea>
 
-                    <div class="flex gap-4 pt-4">
+                    <div class="flex gap-2.5 sm:gap-4 pt-1 sm:pt-4">
                         <button onclick="App.closeBulkImportModal()"
-                            class="flex-1 py-4 rounded-2xl bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 active:scale-95 transition-all text-lg">Cancel</button>
+                            class="flex-1 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 active:scale-95 transition-all text-sm sm:text-lg">Cancel</button>
                         <button onclick="App.handleBulkImport()"
-                            class="flex-1 py-4 rounded-2xl gradient-primary text-white font-bold shadow-lg shadow-primary-200 hover:shadow-xl active:scale-95 transition-all text-lg">Import
+                            class="flex-1 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl gradient-primary text-white font-bold shadow-lg shadow-primary-200 hover:shadow-xl active:scale-95 transition-all text-sm sm:text-lg">Import
                             Questions</button>
                     </div>
                 </div>
@@ -1150,56 +1156,56 @@
     <div id="modal-edit-student" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"
             onclick="App.closeEditStudentModal()"></div>
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95%] max-w-lg">
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-lg max-h-[90dvh]">
             <div
-                class="glass-effect rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in">
-                <div class="gradient-primary p-6 text-white flex justify-between items-center">
-                    <h3 class="text-2xl font-black">Edit Student</h3>
+                class="glass-effect rounded-2xl sm:rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in flex flex-col max-h-[90dvh]">
+                <div class="gradient-primary p-3 sm:p-6 text-white flex justify-between items-center flex-shrink-0">
+                    <h3 class="text-base sm:text-2xl font-black">Edit Student</h3>
                     <button onclick="App.closeEditStudentModal()"
-                        class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all">
+                        <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <path d="M18 6L6 18M6 6l12 12"></path>
                         </svg>
                     </button>
                 </div>
 
-                <div class="p-8 space-y-6">
-                    <div class="flex justify-center mb-4">
+                <div class="p-4 sm:p-8 space-y-3.5 sm:space-y-6 overflow-y-auto">
+                    <div class="flex justify-center mb-1 sm:mb-4">
                         <div class="relative group">
                             <img id="edit-student-photo-preview" src=""
-                                class="w-32 h-32 rounded-3xl object-cover border-4 border-white shadow-xl bg-slate-100">
+                                class="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl sm:rounded-3xl object-cover border-4 border-white shadow-xl bg-slate-100">
                             <label for="input-edit-student-photo"
-                                class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 cursor-pointer rounded-3xl transition-opacity">
-                                <span class="text-white text-xs font-bold uppercase tracking-widest">Change</span>
+                                class="absolute inset-0 flex items-center justify-center bg-black/35 sm:bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer rounded-2xl sm:rounded-3xl transition-opacity">
+                                <span class="text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest">Change</span>
                             </label>
                             <input type="file" id="input-edit-student-photo" class="hidden" accept="image/*"
                                 onchange="App.handleEditPhotoPreview(event)">
                         </div>
                     </div>
 
-                    <div class="space-y-4">
+                    <div class="space-y-3 sm:space-y-4">
                         <div>
-                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Full
+                            <label class="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest mb-1 sm:mb-2 block">Full
                                 Name</label>
                             <input type="text" id="input-edit-student-name"
-                                class="w-full p-4 rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 transition-all">
+                                class="w-full p-2.5 sm:p-4 text-sm sm:text-base rounded-xl sm:rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 transition-all">
                         </div>
 
                         <div>
                             <label
-                                class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Class</label>
+                                class="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest mb-1 sm:mb-2 block">Class</label>
                             <select id="select-edit-student-class"
-                                class="w-full p-4 rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 appearance-none bg-white">
+                                class="w-full p-2.5 sm:p-4 text-sm sm:text-base rounded-xl sm:rounded-2xl border-2 border-slate-100 focus:border-primary-400 outline-none font-bold text-slate-700 appearance-none bg-white">
                                 <!-- Options injected dynamically -->
                             </select>
                         </div>
                     </div>
 
-                    <div class="flex gap-4 pt-4">
+                    <div class="flex gap-2.5 sm:gap-4 pt-1 sm:pt-4">
                         <button onclick="App.closeEditStudentModal()"
-                            class="flex-1 py-4 rounded-2xl bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 active:scale-95 transition-all">Cancel</button>
+                            class="flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-xl sm:rounded-2xl bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 active:scale-95 transition-all">Cancel</button>
                         <button onclick="App.saveUpdatedStudent()"
-                            class="flex-1 py-4 rounded-2xl gradient-primary text-white font-bold shadow-lg shadow-primary-200 hover:shadow-xl active:scale-95 transition-all">Save
+                            class="flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-xl sm:rounded-2xl gradient-primary text-white font-bold shadow-lg shadow-primary-200 hover:shadow-xl active:scale-95 transition-all">Save
                             Changes</button>
                     </div>
                 </div>

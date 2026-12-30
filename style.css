@@ -5,7 +5,8 @@
 
 /* 3D Card Flip System */
 .game-card {
-    width: 160px;
+    width: 100%;
+    max-width: 160px;
     height: 220px;
     position: relative;
     cursor: pointer;
@@ -13,8 +14,10 @@
     transition: all 0.4s ease;
 }
 
-.game-card:hover:not(.flipped) {
-    transform: scale(1.05) translateY(-10px);
+@media (hover: hover) {
+    .game-card:hover:not(.flipped) {
+        transform: scale(1.05) translateY(-10px);
+    }
 }
 
 .game-card-inner {
@@ -32,6 +35,7 @@
 .game-card.flipped {
     z-index: 100;
     width: 240px;
+    max-width: none;
     height: 280px;
 }
 
@@ -47,6 +51,10 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+}
+
+.game-card-back {
+    overflow-y: auto;
 }
 
 .game-card-front {
@@ -433,18 +441,95 @@ input:disabled {
     }
 }
 
-/* Responsive Typography */
+/* Responsive Typography & Mobile Polish */
+html,
+body {
+    overflow-x: hidden;
+    max-width: 100vw;
+}
+
+#main-content {
+    -webkit-overflow-scrolling: touch;
+}
+
 @media (max-width: 640px) {
-    h1 {
-        font-size: 1.875rem;
+    /* Compact touch controls without triggering iOS auto-zoom */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+        font-size: 16px;
     }
 
-    h2 {
-        font-size: 1.5rem;
+    /* Compact mobile flip cards */
+    .game-card {
+        width: 100%;
+        max-width: 120px;
+        height: 150px;
+        margin: 0 auto;
     }
 
-    h3 {
-        font-size: 1.25rem;
+    .game-card-front span {
+        font-size: 2.75rem;
+    }
+
+    .game-card.flipped {
+        position: fixed;
+        top: 39%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(84vw, 270px);
+        max-width: 84vw;
+        height: min(38dvh, 220px);
+        z-index: 40;
+    }
+
+    .game-card.flipped .game-card-inner {
+        transform: rotateY(180deg) scale(1);
+    }
+
+    .game-card-front,
+    .game-card-back {
+        border-radius: 14px;
+        border-width: 3px;
+        box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Keep 3 punishment cards compact side-by-side on phones */
+    #punishment-cards-container {
+        width: 100%;
+        padding: 0 2px;
+    }
+
+    #punishment-cards-container .game-card {
+        flex: 1 1 0%;
+        min-width: 0;
+        max-width: 96px;
+        height: 120px;
+    }
+
+    #punishment-cards-container .game-card.flipped {
+        top: 50%;
+        width: min(76vw, 210px);
+        max-width: 76vw;
+        height: 190px;
+        z-index: 60;
+    }
+
+    /* Safe-area padding for notched phones */
+    #main-header {
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+
+    #view-quiz > div:nth-last-child(2) {
+        padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    }
+
+    /* Tighter scrollbar on touch/mobile */
+    ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
     }
 }
 
@@ -493,12 +578,20 @@ select:focus {
     /* Can be implemented later if needed */
 }
 
-/* MCQ Option Text - Larger for better readability */
+/* MCQ Option Text - Responsive sizing */
 .mcq-option span[class*="option-text"] {
-    font-size: 1.125rem;
-    /* 18px */
-    line-height: 1.5;
+    font-size: 0.875rem;
+    /* 14px on mobile */
+    line-height: 1.35;
     font-weight: 700;
+}
+
+@media (min-width: 640px) {
+    .mcq-option span[class*="option-text"] {
+        font-size: 1.125rem;
+        /* 18px on tablets */
+        line-height: 1.5;
+    }
 }
 
 @media (min-width: 768px) {
