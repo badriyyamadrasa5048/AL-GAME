@@ -1,8 +1,8 @@
-const CACHE_NAME = 'madrasa-quiz-v3';
+const CACHE_NAME = 'madrasa-quiz-v6';
 const urlsToCache = [
     './index.html',
-    './style.css?v=3',
-    './script.js?v=4',
+    './style.css?v=6',
+    './script.js?v=6',
     './logo.png'
 ];
 

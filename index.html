@@ -9,8 +9,10 @@
     <link rel="icon" href="logo.png">
     <title>AL GAME</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=3">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -18,7 +20,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
                     },
                     colors: {
                         primary: {
@@ -213,63 +215,68 @@
                     <p class="hidden sm:block text-xs text-white/70 font-medium truncate">www.madrasa@badriyya.com</p>
                 </div>
             </div>
-            <div class="flex items-center gap-1 sm:gap-3 flex-shrink-0">
+            <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                 <button id="btn-sound-toggle"
-                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-2 sm:p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all"
                     title="Toggle Sound">
-                    <svg id="icon-sound-on" class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                    <svg id="icon-sound-on" class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                         fill="none">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
                     </svg>
-                    <svg id="icon-sound-off" class="w-4 h-4 sm:w-7 sm:h-7 hidden" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2.5" fill="none">
+                    <svg id="icon-sound-off" class="w-[18px] h-[18px] sm:w-5 sm:h-5 hidden" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2" fill="none">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <line x1="23" y1="9" x2="17" y2="15"></line>
-                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                        <line x1="22" y1="9" x2="16" y2="15"></line>
+                        <line x1="16" y1="9" x2="22" y2="15"></line>
                     </svg>
                 </button>
                 <button id="btn-sync-data"
-                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-2 sm:p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all"
                     title="Sync with Cloud">
-                    <svg id="icon-sync" class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                    <svg id="icon-sync" class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                         fill="none">
-                        <path d="M23 4v6h-6"></path>
-                        <path d="M1 20v-6h6"></path>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                        <path d="M16 16h5v5"></path>
                     </svg>
                 </button>
                 <button id="btn-global-history"
-                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-2 sm:p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all"
                     title="Activity History">
-                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
+                    <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <path d="M12 7v5l4 2"></path>
                     </svg>
                 </button>
                 <button id="btn-dashboard"
-                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-2 sm:p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all"
                     title="Rankings">
-                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
-                        <path d="M3 3v18h18"></path>
-                        <path d="M18 17V9"></path>
-                        <path d="M13 17V5"></path>
-                        <path d="M8 17v-3"></path>
+                    <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
                     </svg>
                 </button>
                 <button id="btn-install-app"
-                    class="hidden p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-emerald-500/90 hover:bg-emerald-600 active:scale-95 transition-all shadow-lg animate-pulse"
+                    class="hidden p-2 sm:p-2.5 rounded-xl bg-emerald-500/90 hover:bg-emerald-600 active:scale-95 transition-all shadow-lg animate-pulse"
                     title="Install App">
-                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                    <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
                 </button>
                 <button id="btn-admin"
-                    class="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all"
+                    class="p-2 sm:p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all"
                     title="Settings">
-                    <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none">
+                    <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
                         <circle cx="12" cy="12" r="3"></circle>
                         <path
                             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
@@ -336,7 +343,9 @@
                 <div>
                     <h3 class="text-sm sm:text-xl font-bold text-slate-700 mb-2 sm:mb-4 flex items-center gap-2">
                         <span
-                            class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-primary flex items-center justify-center text-white text-[11px] sm:text-sm">👥</span>
+                            class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-primary flex items-center justify-center text-white">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
                         Select Student
                     </h3>
                     <div id="student-list-grid"
@@ -531,32 +540,17 @@
 
                         <!-- Punishment Result Display (Shows after card flip) -->
                         <div id="punishment-result-display"
-                            class="hidden bg-gradient-to-br from-slate-50 to-white rounded-xl sm:rounded-2xl shadow-xl border-2 border-slate-200 p-3 sm:p-4 md:p-8">
-                            <div class="flex flex-row gap-2.5 sm:gap-4 md:gap-8 items-center">
-                                <!-- LEFT SIDE - Three Warning Icons (Vertical Stack) -->
-                                <div class="flex flex-col gap-1.5 sm:gap-3 md:gap-4 justify-center flex-shrink-0">
+                            class="hidden bg-gradient-to-br from-slate-50 to-white rounded-xl sm:rounded-2xl shadow-xl border-2 border-slate-200 p-4 md:p-8">
+                            <div class="flex flex-row gap-3 sm:gap-5 md:gap-8 items-center">
+                                <!-- LEFT SIDE - Single crisp alert icon badge -->
+                                <div class="flex-shrink-0">
                                     <div
-                                        class="w-9 h-9 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-500 to-orange-500 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-lg">
-                                        <svg class="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
-                                            stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                                            <path
-                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                        </svg>
-                                    </div>
-                                    <div
-                                        class="w-9 h-9 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-400 to-orange-400 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-lg opacity-75">
-                                        <svg class="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
-                                            stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                                            <path
-                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                        </svg>
-                                    </div>
-                                    <div
-                                        class="w-9 h-9 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-300 to-orange-300 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-lg opacity-50">
-                                        <svg class="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
-                                            stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                                            <path
-                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg">
+                                        <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none"
+                                            stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                                            <path d="M12 9v4" />
+                                            <path d="M12 17h.01" />
                                         </svg>
                                     </div>
                                 </div>
@@ -647,7 +641,9 @@
                     <div id="admin-classes" class="tab-pane active space-y-3 sm:space-y-6">
                         <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-primary flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">📚</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-primary flex items-center justify-center text-white flex-shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                            </span>
                             Manage Classes
                         </h3>
                         <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
@@ -664,7 +660,9 @@
                     <div id="admin-students" class="tab-pane hidden space-y-3 sm:space-y-6">
                         <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-success flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">👥</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-success flex items-center justify-center text-white flex-shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </span>
                             Manage Students
                         </h3>
                         <select id="admin-select-class"
@@ -674,8 +672,9 @@
                                 class="p-2.5 sm:p-4 text-sm sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 w-full font-medium shadow-sm">
                             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-3">
                                 <label for="input-student-photo"
-                                    class="cursor-pointer bg-white border-2 border-dashed border-slate-300 text-slate-600 px-3 py-2.5 sm:px-6 sm:py-4 text-xs sm:text-base rounded-lg sm:rounded-xl hover:bg-slate-50 font-bold flex-1 text-center transition-all shadow-sm">
-                                    📷 Upload Photo
+                                    class="cursor-pointer bg-white border-2 border-dashed border-slate-300 text-slate-600 px-3 py-2.5 sm:px-6 sm:py-4 text-xs sm:text-base rounded-lg sm:rounded-xl hover:bg-slate-50 font-bold flex-1 flex items-center justify-center gap-2 transition-all shadow-sm">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                                    Upload Photo
                                 </label>
                                 <input type="file" id="input-student-photo" accept="image/*" class="hidden">
                                 <span id="file-name-display" class="text-[11px] sm:text-xs text-slate-400 truncate text-center sm:text-left sm:max-w-[120px]">No
@@ -696,7 +695,9 @@
                     <div id="admin-questions" class="tab-pane hidden space-y-3 sm:space-y-6">
                         <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-gold flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">❓</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-gold flex items-center justify-center text-white flex-shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            </span>
                             Question Sets
                         </h3>
                         <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
@@ -713,7 +714,9 @@
                     <div id="admin-punishments" class="tab-pane hidden space-y-3 sm:space-y-6">
                         <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-danger flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">⚡</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl gradient-danger flex items-center justify-center text-white flex-shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </span>
                             Punishment Configuration
                         </h3>
                         <div class="glass-effect p-3 sm:p-6 rounded-xl sm:rounded-2xl border-l-4 border-red-500">
@@ -735,7 +738,9 @@
                     <div id="admin-settings" class="tab-pane hidden space-y-3 sm:space-y-6">
                         <h3 class="font-black text-base sm:text-2xl text-slate-800 flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">⚙️</span>
+                                class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white flex-shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            </span>
                             App Settings
                         </h3>
                         <div
@@ -748,10 +753,13 @@
                         <div class="pt-1 sm:pt-4">
                             <button id="btn-reset-data"
                                 class="w-full py-3 sm:py-5 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-red-200 bg-red-50 text-red-600 font-black text-sm sm:text-lg hover:bg-red-100 transition-all flex items-center justify-center gap-2 sm:gap-3">
-                                <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5">
-                                    <path
-                                        d="M12 2v6m0 0l-3-3m3 3l3-3M12 14v6m0 0l-3-3m3 3l3-3M2 12h6m0 0L5 9m3 3l-3 3m8 0h6m0 0l-3-3m3 3l-3 3" />
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M3 6h18" />
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                    <line x1="10" y1="11" x2="10" y2="17" />
+                                    <line x1="14" y1="11" x2="14" y2="17" />
                                 </svg>
                                 Reset All Data
                             </button>
@@ -763,8 +771,12 @@
             <!-- View: Dashboard -->
             <section id="view-dashboard" class="view hidden p-3 sm:p-8 space-y-3 sm:space-y-8">
                 <div class="text-center mb-2 sm:mb-8 animate-slide-in">
-                    <h2 class="text-xl sm:text-5xl font-black text-transparent bg-clip-text gradient-primary mb-1 sm:mb-3">🏆 Student
-                        Rankings</h2>
+                    <h2 class="text-xl sm:text-5xl font-black text-transparent bg-clip-text gradient-primary mb-1 sm:mb-3 flex items-center justify-center gap-2 sm:gap-3">
+                        <span class="w-8 h-8 sm:w-12 sm:h-12 rounded-xl gradient-primary flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                            <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                        </span>
+                        Student Rankings
+                    </h2>
                     <p class="text-slate-600 font-semibold text-xs sm:text-lg">Top performers across all classes</p>
                 </div>
 
@@ -807,15 +819,17 @@
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="question-type" value="text" class="peer hidden" checked>
                                     <div
-                                        class="py-2 sm:py-3 text-center text-xs sm:text-sm font-bold text-slate-500 rounded-md sm:rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
-                                        📝 Text
+                                        class="py-2 sm:py-3 text-center text-xs sm:text-sm font-bold text-slate-500 rounded-md sm:rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100 flex items-center justify-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                                        Text
                                     </div>
                                 </label>
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="question-type" value="mcq" class="peer hidden">
                                     <div
-                                        class="py-2 sm:py-3 text-center text-xs sm:text-sm font-bold text-slate-500 rounded-md sm:rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100">
-                                        🎯 MCQ
+                                        class="py-2 sm:py-3 text-center text-xs sm:text-sm font-bold text-slate-500 rounded-md sm:rounded-lg peer-checked:bg-white peer-checked:text-slate-800 peer-checked:shadow-sm transition-all text-type-badge border-2 border-transparent peer-checked:border-primary-100 flex items-center justify-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                                        MCQ
                                     </div>
                                 </label>
                             </div>
@@ -940,8 +954,8 @@
                         <img id="profile-photo" src="" alt="Student"
                             class="w-20 h-20 sm:w-40 sm:h-40 rounded-2xl sm:rounded-3xl object-cover border-4 border-white shadow-2xl">
                         <div
-                            class="absolute -bottom-1.5 -right-1.5 sm:-bottom-3 sm:-right-3 w-8 h-8 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl gradient-primary flex items-center justify-center text-white text-sm sm:text-2xl shadow-xl">
-                            🎓
+                            class="absolute -bottom-1.5 -right-1.5 sm:-bottom-3 sm:-right-3 w-8 h-8 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl gradient-primary flex items-center justify-center text-white shadow-xl">
+                            <svg class="w-4 h-4 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                         </div>
                     </div>
                     <h2 id="profile-name" class="text-lg sm:text-4xl font-black text-slate-800 mb-3 sm:mb-8 break-words max-w-full">Student Name</h2>
@@ -955,7 +969,9 @@
                 <div class="glass-effect p-3 sm:p-8 rounded-xl sm:rounded-3xl shadow-xl border-2 border-white">
                     <h3 class="font-black text-base sm:text-2xl mb-3 sm:mb-6 text-slate-800 flex items-center gap-2 sm:gap-3">
                         <span
-                            class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-primary flex items-center justify-center text-white text-xs sm:text-sm">📊</span>
+                            class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg gradient-primary flex items-center justify-center text-white">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        </span>
                         History
                     </h3>
                     <ul id="profile-history-list" class="space-y-3 sm:space-y-4"></ul>
@@ -1096,7 +1112,7 @@
         <span id="toast-msg">Notification</span>
     </div>
 
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=6"></script>
 
     <!-- Bulk Import Modal -->
     <div id="modal-bulk-import" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2.5 sm:p-4">
@@ -1106,7 +1122,8 @@
                 class="glass-effect rounded-2xl sm:rounded-[2.5rem] shadow-2xl border-2 border-white overflow-hidden animate-slide-in flex flex-col max-h-[90dvh]">
                 <div class="gradient-primary p-3 sm:p-6 flex items-center justify-between text-white flex-shrink-0">
                     <h3 class="text-base sm:text-2xl font-black flex items-center gap-2">
-                        <span>🤖 AI Bulk Import</span>
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/></svg>
+                        <span>AI Bulk Import</span>
                     </h3>
                     <button onclick="App.closeBulkImportModal()"
                         class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-all flex-shrink-0">
@@ -1118,7 +1135,9 @@
 
                 <div class="p-3.5 sm:p-8 space-y-3 sm:space-y-6 overflow-y-auto">
                     <div class="bg-blue-50/50 p-3 sm:p-6 rounded-xl sm:rounded-3xl border-2 border-blue-100 flex flex-col sm:flex-row gap-2 sm:gap-4">
-                        <div class="text-xl sm:text-3xl">💡</div>
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                        </div>
                         <div class="text-[11px] sm:text-sm text-blue-800 leading-relaxed font-semibold flex-1 min-w-0">
                             Format your text like this for the AI:<br>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">

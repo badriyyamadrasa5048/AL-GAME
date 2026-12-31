@@ -3,6 +3,33 @@
    Enhanced UI/UX for Optimal Gameplay
    ======================================== */
 
+/* Global Font Setup (Inter + Noto Sans Malayalam) */
+body,
+input,
+select,
+textarea,
+button {
+    font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
+}
+
+/* Crisp uniform stroke caps & joins for all icons */
+svg {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Give Malayalam vowel signs & conjuncts clean vertical breathing room */
+.game-card-back p {
+    line-height: 1.65;
+    font-weight: 700;
+}
+
+textarea,
+input[type="text"],
+select {
+    line-height: 1.5;
+}
+
 /* 3D Card Flip System */
 .game-card {
     width: 100%;
@@ -29,14 +56,15 @@
 }
 
 .game-card.flipped .game-card-inner {
-    transform: rotateY(180deg) scale(1.4);
+    transform: rotateY(180deg) scale(1.25);
 }
 
 .game-card.flipped {
     z-index: 100;
     width: 240px;
-    max-width: none;
+    max-width: calc(100vw - 32px);
     height: 280px;
+    animation: none !important;
 }
 
 .game-card-front,
@@ -474,19 +502,34 @@ body {
         font-size: 2.75rem;
     }
 
+    /* Use inset + margin:auto (no transform centering!) and clear float-in animation
+       so flipped cards never shift outside the phone screen. */
     .game-card.flipped {
-        position: fixed;
-        top: 39%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: min(84vw, 270px);
-        max-width: 84vw;
-        height: min(38dvh, 220px);
+        position: fixed !important;
+        top: 64px;
+        bottom: 92px;
+        left: 0;
+        right: 0;
+        margin: auto;
+        transform: none !important;
+        animation: none !important;
+        width: min(86vw, 290px);
+        max-width: calc(100vw - 24px);
+        height: min(38dvh, 230px);
+        max-height: calc(100dvh - 170px);
         z-index: 40;
     }
 
+    /* When 4 MCQ options stack at bottom on mobile, reserve space so card stays above them */
+    #view-quiz.quiz-mcq-active #question-cards-container .game-card.flipped {
+        top: 58px;
+        bottom: 248px;
+        height: min(30dvh, 200px);
+        max-height: calc(100dvh - 318px);
+    }
+
     .game-card.flipped .game-card-inner {
-        transform: rotateY(180deg) scale(1);
+        transform: rotateY(180deg) scale(1) !important;
     }
 
     .game-card-front,
@@ -510,10 +553,15 @@ body {
     }
 
     #punishment-cards-container .game-card.flipped {
-        top: 50%;
+        position: fixed !important;
+        inset: 0;
+        margin: auto;
+        transform: none !important;
+        animation: none !important;
         width: min(76vw, 210px);
-        max-width: 76vw;
-        height: 190px;
+        max-width: calc(100vw - 24px);
+        height: min(32dvh, 190px);
+        max-height: calc(100dvh - 64px);
         z-index: 60;
     }
 
@@ -580,9 +628,9 @@ select:focus {
 
 /* MCQ Option Text - Responsive sizing */
 .mcq-option span[class*="option-text"] {
-    font-size: 0.875rem;
-    /* 14px on mobile */
-    line-height: 1.35;
+    font-size: 0.9rem;
+    /* ~14.5px on mobile */
+    line-height: 1.6;
     font-weight: 700;
 }
 
@@ -590,7 +638,7 @@ select:focus {
     .mcq-option span[class*="option-text"] {
         font-size: 1.125rem;
         /* 18px on tablets */
-        line-height: 1.5;
+        line-height: 1.65;
     }
 }
 

@@ -459,13 +459,11 @@
         },
 
         initQuestionTypeLabels() {
-            // Set initial ON/OFF labels for question type toggles
             const textLabel = document.querySelector('input[name="question-type"][value="text"]')?.parentElement?.querySelector('.text-type-badge');
             const mcqLabel = document.querySelector('input[name="question-type"][value="mcq"]')?.parentElement?.querySelector('.text-type-badge');
 
-            // Text is default ON, MCQ is OFF
-            if (textLabel) textLabel.textContent = '📝 Text';
-            if (mcqLabel) mcqLabel.textContent = '🎯 MCQ';
+            if (textLabel) textLabel.innerHTML = '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Text';
+            if (mcqLabel) mcqLabel.innerHTML = '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> MCQ';
         },
 
         loadSettings() {
@@ -671,12 +669,12 @@
 
                         // Update visual states
                         if (mcqLabel) {
-                            mcqLabel.textContent = '🎯 MCQ';
+                            mcqLabel.innerHTML = '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> MCQ';
                             mcqLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
                             mcqLabel.classList.remove('text-slate-500');
                         }
                         if (textLabel) {
-                            textLabel.textContent = '📝 Text';
+                            textLabel.innerHTML = '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Text';
                             textLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
                             textLabel.classList.add('text-slate-500');
                         }
@@ -685,12 +683,12 @@
 
                         // Update visual states
                         if (textLabel) {
-                            textLabel.textContent = '📝 Text';
+                            textLabel.innerHTML = '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Text';
                             textLabel.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
                             textLabel.classList.remove('text-slate-500');
                         }
                         if (mcqLabel) {
-                            mcqLabel.textContent = '🎯 MCQ';
+                            mcqLabel.innerHTML = '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> MCQ';
                             mcqLabel.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'font-black');
                             mcqLabel.classList.add('text-slate-500');
                         }
@@ -734,15 +732,17 @@
             const app = document.getElementById('app');
 
             if (viewName === 'quiz' || viewName === 'setEditor') {
-                document.body.classList.remove('p-4');
+                document.body.classList.remove('p-4', 'sm:p-4');
+                document.body.classList.add('p-0');
                 header.classList.add('hidden');
-                app.classList.remove('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'my-4', 'shadow-2xl', 'glass-effect');
-                app.classList.add('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
+                app.classList.remove('max-w-6xl', 'h-[95vh]', 'h-[100dvh]', 'sm:h-[95vh]', 'rounded-3xl', 'sm:rounded-3xl', 'my-4', 'shadow-2xl', 'glass-effect');
+                app.classList.add('h-[100dvh]', 'w-screen', 'rounded-none', 'bg-slate-50');
             } else {
-                document.body.classList.add('p-4');
+                document.body.classList.remove('p-4');
+                document.body.classList.add('p-0', 'sm:p-4');
                 header.classList.remove('hidden');
-                app.classList.remove('h-screen', 'w-screen', 'rounded-none', 'bg-slate-50');
-                app.classList.add('max-w-6xl', 'h-[95vh]', 'rounded-3xl', 'shadow-2xl', 'glass-effect');
+                app.classList.remove('h-screen', 'w-screen', 'h-[95vh]', 'rounded-3xl', 'bg-slate-50');
+                app.classList.add('max-w-6xl', 'h-[100dvh]', 'sm:h-[95vh]', 'rounded-none', 'sm:rounded-3xl', 'shadow-2xl', 'glass-effect');
             }
         },
 
@@ -766,7 +766,7 @@
 
             const confirmBtn = document.getElementById('confirm-action-btn');
             confirmBtn.textContent = confirmText;
-            confirmBtn.className = `flex-1 py-4 rounded-xl ${confirmColor} text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all`;
+            confirmBtn.className = `flex-1 py-2.5 sm:py-4 text-sm sm:text-base rounded-lg sm:rounded-xl ${confirmColor} text-white font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all`;
 
             // Set icon
             const iconContainer = document.getElementById('confirm-icon-container');
@@ -909,27 +909,95 @@
             });
         },
 
-        renderDashboard(selectedDate = null, selectedSetId = null) {
+        getLocalDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        },
+
+        renderDashboard(filterMode = null, selectedDate = null, selectedClassId = null, selectedSetId = null) {
             this.showView('dashboard');
             const container = document.getElementById('dashboard-content');
             container.innerHTML = '';
 
-            // Add date AND question set filter at the top
-            const dateFilterDiv = document.createElement('div');
-            dateFilterDiv.className = 'mb-3 sm:mb-6 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-lg border-2 border-slate-100 space-y-2.5 sm:space-y-4';
+            // Backward-compatible: if first arg looks like a YYYY-MM-DD date string, treat as 'date' mode
+            if (typeof filterMode === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(filterMode)) {
+                selectedSetId = selectedDate;
+                selectedDate = filterMode;
+                filterMode = 'date';
+            }
 
-            const today = new Date();
-            const dateStr = selectedDate || today.toISOString().split('T')[0];
-
-            // Get all question sets for dropdown
+            const classes = DataManager.getClasses();
             const allSets = DataManager.getSets();
+            const today = new Date();
+            const todayKey = this.getLocalDateKey(today);
+
+            // Persist dashboard filter state across clicks
+            if (!this.dashboardState) {
+                this.dashboardState = {
+                    mode: 'daily',
+                    date: todayKey,
+                    classId: classes.length > 0 ? classes[0].id : '',
+                    setId: ''
+                };
+            }
+
+            const mode = filterMode || this.dashboardState.mode || 'daily';
+            const dateStr = selectedDate !== null ? (selectedDate || todayKey) : (this.dashboardState.date || todayKey);
+            let classId = selectedClassId !== null ? selectedClassId : this.dashboardState.classId;
+            const setId = selectedSetId !== null ? selectedSetId : (this.dashboardState.setId || '');
+
+            // Always pick a valid class for class-wise ranking
+            if (!classes.some(c => c.id === classId)) {
+                classId = classes.length > 0 ? classes[0].id : '';
+            }
+            const validSetId = allSets.some(s => s.id === setId) ? setId : '';
+
+            this.dashboardState = { mode, date: dateStr, classId, setId: validSetId };
+
+            // Build filter panel
+            const filterDiv = document.createElement('div');
+            filterDiv.className = 'mb-3 sm:mb-6 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-lg border-2 border-slate-100 space-y-2.5 sm:space-y-4';
+
             const setOptions = allSets.map(s =>
-                `<option value="${s.id}" ${selectedSetId === s.id ? 'selected' : ''}>${s.name}</option>`
+                `<option value="${s.id}" ${validSetId === s.id ? 'selected' : ''}>${s.name}</option>`
             ).join('');
 
-            dateFilterDiv.innerHTML = `
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 sm:gap-3">
+            const classPills = classes.map(c => {
+                const active = c.id === classId;
+                return `<button type="button" data-rank-class="${c.id}"
+                    class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-black whitespace-nowrap transition-all flex-shrink-0 ${active
+                        ? 'gradient-primary text-white shadow-md'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    Class ${c.name}
+                </button>`;
+            }).join('');
+
+            const formatShortDate = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            let periodStart = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+            let periodEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+            let periodLabel = `Today (${formatShortDate(today)})`;
+
+            if (mode === 'weekly') {
+                periodStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6, 0, 0, 0, 0);
+                periodEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+                periodLabel = `Weekly (${formatShortDate(periodStart)} – ${formatShortDate(periodEnd)})`;
+            } else if (mode === 'date') {
+                const [yy, mm, dd] = dateStr.split('-').map(Number);
+                const picked = new Date(yy, (mm || 1) - 1, dd || 1);
+                periodStart = new Date(picked.getFullYear(), picked.getMonth(), picked.getDate(), 0, 0, 0, 0);
+                periodEnd = new Date(picked.getFullYear(), picked.getMonth(), picked.getDate(), 23, 59, 59, 999);
+                periodLabel = picked.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            const modeBtnClass = (m) => `flex-1 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-black transition-all ${mode === m
+                ? 'gradient-primary text-white shadow-md'
+                : 'text-slate-600 hover:bg-white'}`;
+
+            filterDiv.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -938,114 +1006,162 @@
                             <line x1="3" y1="10" x2="21" y2="10"></line>
                         </svg>
                     </div>
-                    <div>
-                        <h3 class="text-sm sm:text-lg font-black text-slate-800 leading-tight">Student Rankings</h3>
-                        <p class="text-[11px] sm:text-sm text-slate-500 font-medium">Filter by date and question set</p>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-lg font-black text-slate-800 leading-tight truncate">Class-wise Rankings</h3>
+                        <p class="text-[11px] sm:text-sm text-slate-500 font-medium truncate">${periodLabel}</p>
                     </div>
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 items-end">
+
+            ${classes.length > 0 ? `
                 <div>
-                    <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Date</label>
-                    <input type="date" id="ranking-date-picker" value="${dateStr}" 
-                        class="w-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                    <label class="block text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Class</label>
+                    <div class="flex overflow-x-auto gap-1.5 sm:gap-2 pb-1 hide-scrollbar">
+                        ${classPills}
+                    </div>
                 </div>
+            ` : ''}
+
+            <div>
+                <label class="block text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Filter</label>
+                <div class="flex gap-1 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" data-rank-mode="daily" class="${modeBtnClass('daily')}">Daily</button>
+                    <button type="button" data-rank-mode="weekly" class="${modeBtnClass('weekly')}">Weekly</button>
+                    <button type="button" data-rank-mode="date" class="${modeBtnClass('date')}">Date</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 ${mode === 'date' ? 'sm:grid-cols-2' : ''} gap-2 sm:gap-3 items-end">
+                ${mode === 'date' ? `
+                    <div>
+                        <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Select Date</label>
+                        <input type="date" id="ranking-date-picker" value="${dateStr}" 
+                            class="w-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                    </div>
+                ` : ''}
                 <div>
                     <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Question Set (Optional)</label>
                     <select id="ranking-set-picker" 
-                        class="w-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700">
+                        class="w-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-base rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-primary-400 focus:outline-none font-bold text-slate-700 bg-white">
                         <option value="">All Sets</option>
                         ${setOptions}
                     </select>
                 </div>
-                <div>
-                    <button onclick="App.renderDashboard(document.getElementById('ranking-date-picker').value, document.getElementById('ranking-set-picker').value || null)" 
-                        class="w-full px-4 py-2 text-xs sm:text-base bg-gradient-to-r from-primary to-purple-600 text-white font-bold rounded-lg sm:rounded-xl hover:shadow-lg transition-all">
-                        Show
-                    </button>
-                </div>
             </div>
         `;
-            container.appendChild(dateFilterDiv);
+            container.appendChild(filterDiv);
 
-            // Get all students from all classes
-            const classes = DataManager.getClasses();
-            const allStudents = [];
-
-            // Use selected date or today
-            const filterDate = selectedDate ? new Date(selectedDate).toDateString() : today.toDateString();
-
-            classes.forEach(cls => {
-                const students = DataManager.getStudents(cls.id);
-                students.forEach(s => {
-                    // Filter history by selected date AND optionally by question set
-                    let dateHistory = s.history ? s.history.filter(h => {
-                        if (!h.timestamp) return false;
-                        const histDate = new Date(h.timestamp).toDateString();
-                        return histDate === filterDate;
-                    }) : [];
-
-                    // Further filter by question set if selected
-                    if (selectedSetId && dateHistory.length > 0) {
-                        dateHistory = dateHistory.filter(h => h.questionSetId === selectedSetId);
-                    }
-
-                    const correctCount = dateHistory.filter(h => h.type === 'correct').length;
-                    const wrongCount = dateHistory.filter(h => h.type === 'punishment').length;
-                    const pendingCount = dateHistory.filter(h => h.status === 'pending').length;
-                    const score = (correctCount * 10) - (wrongCount * 5); // Calculate score
-
-                    allStudents.push({
-                        ...s,
-                        className: cls.name,
-                        correctCount,
-                        wrongCount,
-                        pendingCount,
-                        score
-                    });
-                });
+            // Bind class pills
+            filterDiv.querySelectorAll('[data-rank-class]').forEach(btn => {
+                btn.onclick = () => {
+                    SoundManager.playButton();
+                    this.renderDashboard(mode, dateStr, btn.dataset.rankClass, validSetId);
+                };
             });
+            // Bind Daily / Weekly / Date buttons
+            filterDiv.querySelectorAll('[data-rank-mode]').forEach(btn => {
+                btn.onclick = () => {
+                    SoundManager.playButton();
+                    this.renderDashboard(btn.dataset.rankMode, dateStr, classId, validSetId);
+                };
+            });
+            // Bind Date picker
+            const datePicker = filterDiv.querySelector('#ranking-date-picker');
+            if (datePicker) {
+                datePicker.onchange = (e) => {
+                    this.renderDashboard('date', e.target.value || todayKey, classId, validSetId);
+                };
+            }
+            // Bind Question set picker
+            const setPicker = filterDiv.querySelector('#ranking-set-picker');
+            if (setPicker) {
+                setPicker.onchange = (e) => {
+                    this.renderDashboard(mode, dateStr, classId, e.target.value || '');
+                };
+            }
 
-            if (allStudents.length === 0) {
-                container.innerHTML = `
-                <div class="text-center py-20 text-slate-400">
-                    <div class="w-24 h-24 rounded-full bg-slate-200 mx-auto mb-6 flex items-center justify-center">
-                        <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
-                        </svg>
-                    </div>
-                    <p class="text-xl font-bold">No Students Yet</p>
-                    <p class="text-sm mt-2">Add students to see rankings</p>
-                </div>
-            `;
+            if (classes.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center py-12 text-slate-400';
+                empty.innerHTML = `<p class="text-base sm:text-xl font-bold">No Classes Yet</p><p class="text-xs sm:text-sm mt-1">Add classes and students to see rankings</p>`;
+                container.appendChild(empty);
                 return;
             }
 
-            // Sort by score (highest first)
-            allStudents.sort((a, b) => b.score - a.score);
+            const selectedClass = classes.find(c => c.id === classId);
+            const students = DataManager.getStudents(classId);
 
-            // Medal colors for top 3
-            const medals = ['🥇', '🥈', '🥉'];
+            // Heading for selected class
+            const heading = document.createElement('div');
+            heading.className = 'flex items-center justify-between px-1';
+            heading.innerHTML = `
+                <h4 class="text-sm sm:text-lg font-black text-slate-700">Class ${selectedClass.name}</h4>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-500">${students.length} Students</span>
+            `;
+            container.appendChild(heading);
+
+            if (students.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center py-12 text-slate-400 bg-white/70 rounded-2xl border-2 border-white';
+                empty.innerHTML = `<p class="text-sm sm:text-lg font-bold">No Students in Class ${selectedClass.name}</p><p class="text-xs sm:text-sm mt-1">Add students in Settings</p>`;
+                container.appendChild(empty);
+                return;
+            }
+
+            const startMs = periodStart.getTime();
+            const endMs = periodEnd.getTime();
+
+            const rankedStudents = students.map(s => {
+                let filteredHistory = (s.history || []).filter(h => {
+                    const ts = h.timestamp ? Number(h.timestamp) : (h.date ? new Date(h.date).getTime() : NaN);
+                    if (!Number.isFinite(ts)) return false;
+                    return ts >= startMs && ts <= endMs;
+                });
+
+                if (validSetId && filteredHistory.length > 0) {
+                    filteredHistory = filteredHistory.filter(h => h.questionSetId === validSetId);
+                }
+
+                const correctCount = filteredHistory.filter(h => h.type === 'correct').length;
+                const wrongCount = filteredHistory.filter(h => h.type === 'punishment').length;
+                const pendingCount = filteredHistory.filter(h => h.status === 'pending').length;
+                const score = (correctCount * 10) - (wrongCount * 5);
+
+                return {
+                    ...s,
+                    className: selectedClass.name,
+                    correctCount,
+                    wrongCount,
+                    pendingCount,
+                    score
+                };
+            });
+
+            // Sort by score (highest first), then correct answers, then name
+            rankedStudents.sort((a, b) => (b.score - a.score) || (b.correctCount - a.correctCount) || a.name.localeCompare(b.name));
+
+            // Crisp SVG medals for top 3
+            const medalIcon = '<svg class="w-5 h-5 sm:w-9 sm:h-9 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>';
             const gradients = [
-                'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)', // Gold
-                'linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%)', // Silver
-                'linear-gradient(135deg, #CD7F32 0%, #B87333 100%)'  // Bronze
+                'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', // Gold
+                'linear-gradient(135deg, #94A3B8 0%, #64748B 100%)', // Silver
+                'linear-gradient(135deg, #D97706 0%, #92400E 100%)'  // Bronze
             ];
 
-            allStudents.forEach((student, idx) => {
+            rankedStudents.forEach((student, idx) => {
                 const rank = idx + 1;
                 const isTopThree = rank <= 3;
 
                 const card = document.createElement('div');
                 card.className = `glass-effect rounded-xl sm:rounded-3xl p-2.5 sm:p-6 border-2 ${isTopThree ? 'border-yellow-200' : 'border-white'} shadow-lg hover:shadow-2xl transition-all cursor-pointer animate-float-in`;
-                card.style.animationDelay = `${idx * 50}ms`;
-                card.onclick = () => { SoundManager.playButton(); this.renderProfile(student.id); };
+                card.style.animationDelay = `${idx * 40}ms`;
 
                 card.innerHTML = `
                 <div class="flex items-center gap-2 sm:gap-6">
                     ${isTopThree ? `
-                        <div class="w-9 h-9 sm:w-20 sm:h-20 rounded-lg sm:rounded-2xl flex items-center justify-center text-lg sm:text-5xl shadow-xl flex-shrink-0" style="background: ${gradients[idx]}">
-                            ${medals[idx]}
+                        <div class="relative w-9 h-9 sm:w-20 sm:h-20 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-xl flex-shrink-0" style="background: ${gradients[idx]}">
+                            ${medalIcon}
+                            <span class="absolute -bottom-1 -right-1 w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-white text-slate-800 text-[9px] sm:text-xs font-black flex items-center justify-center shadow">${rank}</span>
                         </div>
                     ` : `
                         <div class="w-9 h-9 sm:w-20 sm:h-20 rounded-lg sm:rounded-2xl gradient-primary flex items-center justify-center text-white text-sm sm:text-3xl font-black shadow-lg flex-shrink-0">
@@ -1119,15 +1235,23 @@
             titleEl.innerHTML = `<span class="text-slate-600 text-sm sm:text-2xl font-medium">Class</span> <span class="text-2xl sm:text-5xl">${cls.name}</span> <span class="text-sm sm:text-2xl font-medium text-slate-600">Std</span>`;
 
             const select = document.getElementById('select-question-set');
-            select.innerHTML = '<option value="">Choose a question set...</option>';
-            DataManager.getSets().forEach(s => {
+            const sets = DataManager.getSets();
+            if (!sets.some(s => s.id === this.selectedSetId)) {
+                this.selectedSetId = '';
+            }
+            select.innerHTML = '<option value="" disabled ' + (!this.selectedSetId ? 'selected' : '') + '>Choose a question set...</option>';
+            sets.forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s.id;
                 opt.textContent = s.name;
                 if (this.selectedSetId === s.id) opt.selected = true;
                 select.appendChild(opt);
             });
-            select.onchange = (e) => this.selectedSetId = e.target.value;
+            select.classList.remove('border-red-500', 'ring-4', 'ring-red-100', 'shake');
+            select.onchange = (e) => {
+                this.selectedSetId = e.target.value;
+                select.classList.remove('border-red-500', 'ring-4', 'ring-red-100', 'shake');
+            };
 
             const students = DataManager.getStudents(classId);
             const grid = this.dom.studentListGrid;
@@ -1207,11 +1331,19 @@
                     div.classList.remove('scale-95');
 
                     if (!isLongPress) {
-                        // Normal click - start quiz
-                        if (!this.selectedSetId) {
+                        // Normal click - require selecting a valid question set first
+                        const currentSetId = select.value || '';
+                        const validSet = DataManager.getSets().find(set => set.id === currentSetId);
+                        if (!currentSetId || !validSet) {
+                            this.selectedSetId = '';
                             this.toast('⚠️ Please select a question set first!');
+                            select.classList.add('border-red-500', 'ring-4', 'ring-red-100', 'shake');
+                            select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            select.focus();
+                            setTimeout(() => select.classList.remove('shake'), 550);
                             return;
                         }
+                        this.selectedSetId = currentSetId;
                         SoundManager.playButton();
                         this.startQuiz(s.id);
                     }
@@ -1264,13 +1396,24 @@
                 this.dom.quiz.photo.onclick = () => this.renderProfile(studentId);
             }
 
-            // Phase Management
+            // Phase Management - reset previous question & MCQ state
+            this.currentQuestion = null;
+            this.currentQuestionText = null;
+            this.mcqAnswered = false;
+            this.pendingPunishment = null;
+            const quizView = document.getElementById('view-quiz');
+            if (quizView) quizView.classList.remove('quiz-mcq-active');
+
             // Reset punishment phase
             if (this.dom.quiz.phase2) this.dom.quiz.phase2.classList.add('hidden');
+            if (this.dom.quiz.phase1) this.dom.quiz.phase1.classList.remove('hidden');
 
-            // Hide specific answer areas inside quiz
+            // Hide specific answer areas inside quiz and clear inline display override
             if (this.dom.quiz.mcqContainer) this.dom.quiz.mcqContainer.classList.add('hidden');
-            if (this.dom.quiz.questionDisplay) this.dom.quiz.questionDisplay.classList.add('hidden');
+            if (this.dom.quiz.questionDisplay) {
+                this.dom.quiz.questionDisplay.classList.add('hidden');
+                this.dom.quiz.questionDisplay.style.display = '';
+            }
             if (this.dom.quiz.questionText) this.dom.quiz.questionText.classList.add('hidden');
 
             // Clear and show cards container
@@ -1358,6 +1501,9 @@
                     });
 
                     SoundManager.playFlip();
+                    // Stop float-in animation so it cannot lock transform during mobile fixed centering
+                    card.classList.remove('animate-float-in');
+                    card.style.animation = 'none';
                     card.classList.add('flipped');
                     setTimeout(() => {
                         const questionData = JSON.parse(card.dataset.questionData);
@@ -1377,6 +1523,7 @@
 
             this.currentQuestion = question;
             this.currentQuestionText = question.text;
+            this.mcqAnswered = false;
 
             // Show cards area
             if (this.dom.quiz.questionContainer) this.dom.quiz.questionContainer.classList.remove('hidden');
@@ -1385,6 +1532,7 @@
             // Get containers directly to ensure we have them
             const mcqContainer = document.getElementById('mcq-answer-container');
             const textContainer = document.getElementById('active-question-display');
+            const quizView = document.getElementById('view-quiz');
 
             if (!mcqContainer || !textContainer) {
                 console.error('Containers not found');
@@ -1401,6 +1549,8 @@
                 allButtons.forEach((btn, idx) => {
                     btn.classList.add('hidden');
                     btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50'); // Reset styles
+                    btn.style.pointerEvents = '';
+                    btn.disabled = false;
 
                     if (idx < shuffled.length) {
                         const textSpan = btn.querySelector('span[class*="option-text"]');
@@ -1409,19 +1559,27 @@
                     }
                 });
 
+                if (quizView) quizView.classList.add('quiz-mcq-active');
                 mcqContainer.classList.remove('hidden');
+                // Always clear inline display so .hidden takes effect!
+                textContainer.style.display = '';
                 textContainer.classList.add('hidden');
             } else {
-                // Text Question Logic - FORCE SHOW
+                // Text Question Logic
+                if (quizView) quizView.classList.remove('quiz-mcq-active');
                 mcqContainer.classList.add('hidden');
+                textContainer.style.display = '';
                 textContainer.classList.remove('hidden');
-                textContainer.style.display = 'flex'; // Force display just in case
             }
         },
 
-        handleQuizCorrect() {
+        handleQuizCorrect(fromMCQ = false) {
             if (!this.currentQuestionText) {
                 this.toast('No question selected!');
+                return;
+            }
+            if (this.currentQuestion && this.currentQuestion.type === 'mcq' && !fromMCQ) {
+                this.toast('⚠️ Please select an option first!');
                 return;
             }
 
@@ -1443,9 +1601,13 @@
             setTimeout(() => this.finishTurn(), 1500);
         },
 
-        handleQuizWrong() {
+        handleQuizWrong(fromMCQ = false) {
             if (!this.currentQuestionText) {
                 this.toast('No question selected!');
+                return;
+            }
+            if (this.currentQuestion && this.currentQuestion.type === 'mcq' && !fromMCQ) {
+                this.toast('⚠️ Please select an option first!');
                 return;
             }
 
@@ -1454,7 +1616,18 @@
         },
 
         handleMCQAnswer(optionIndex) {
-            if (!this.currentQuestion) return;
+            if (!this.currentQuestion || this.mcqAnswered) return;
+
+            const options = document.querySelectorAll('.mcq-option:not(.hidden)');
+            const selected = options[optionIndex];
+            if (!selected) return;
+
+            // Lock options so user can't double-tap or change after choosing
+            this.mcqAnswered = true;
+            options.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                btn.disabled = true;
+            });
 
             SoundManager.playButton();
 
@@ -1463,17 +1636,13 @@
                 this.currentQuestion.shuffledCorrectIndex : this.currentQuestion.correctIndex;
             const isCorrect = optionIndex === correctIdx;
 
-            // Visual feedback on selected option
-            const options = document.querySelectorAll('.mcq-option:not(.hidden)');
-            const selected = options[optionIndex];
-
             if (isCorrect) {
                 // Correct answer - show success feedback
                 selected.classList.add('border-emerald-500', 'bg-emerald-50');
                 SoundManager.playSuccess();
 
                 setTimeout(() => {
-                    this.handleQuizCorrect();
+                    this.handleQuizCorrect(true);
                 }, 800);
             } else {
                 // Wrong answer - show error feedback and correct answer
@@ -1485,7 +1654,7 @@
                 SoundManager.playWrong();
 
                 setTimeout(() => {
-                    this.handleQuizWrong();
+                    this.handleQuizWrong(true);
                 }, 1200);
             }
         },
@@ -1496,11 +1665,16 @@
             const qText = document.getElementById('question-text');
             const mcq = document.getElementById('mcq-answer-container');
             const inputBtns = document.getElementById('active-question-display');
+            const quizView = document.getElementById('view-quiz');
 
+            if (quizView) quizView.classList.remove('quiz-mcq-active');
             if (qContainer) qContainer.classList.add('hidden');
             if (qText) qText.classList.add('hidden');
             if (mcq) mcq.classList.add('hidden');
-            if (inputBtns) inputBtns.classList.add('hidden');
+            if (inputBtns) {
+                inputBtns.style.display = '';
+                inputBtns.classList.add('hidden');
+            }
 
             this.dom.quiz.phase1.classList.add('hidden');
             this.dom.quiz.phase2.classList.remove('hidden');
@@ -1536,7 +1710,12 @@
                 </div>
             `;
                 card.onclick = () => {
-                    if (card.classList.contains('flipped')) return;
+                    if (card.classList.contains('flipped') || card.style.pointerEvents === 'none') return;
+                    // Lock all punishment cards after first choice
+                    container.querySelectorAll('.game-card').forEach(c => {
+                        c.style.pointerEvents = 'none';
+                        if (c !== card) c.style.opacity = '0.45';
+                    });
                     SoundManager.playFlip();
                     card.classList.add('flipped');
                     setTimeout(() => {
@@ -2200,8 +2379,10 @@
                                 ${h.question || 'No question recorded'}
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-                                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isPending ? 'text-orange-600' : 'text-slate-500'}">
-                                    ${isPending ? '⏳ Pending' : '✓ Completed'}
+                                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 ${isPending ? 'text-orange-600' : 'text-slate-500'}">
+                                    ${isPending
+                                        ? '<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Pending'
+                                        : '<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Completed'}
                                 </span>
                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-3">
                                     ${isPending ? `
@@ -2261,22 +2442,24 @@
                 <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center">
                     <div class="flex gap-1 bg-slate-100 p-0.5 sm:p-1 rounded-lg">
                         <button 
-                            class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-black transition-all ${isRepeatOn
+                            class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-black transition-all inline-flex items-center gap-1 ${isRepeatOn
                         ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md'
                         : 'bg-white text-slate-500'
                     }" 
                             onclick="App.setRepeatState('${s.id}', true)" 
                             title="Turn ON - allow repeated questions">
-                            🔁 ON
+                            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                            ON
                         </button>
                         <button 
-                            class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-black transition-all ${!isRepeatOn
+                            class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-black transition-all inline-flex items-center gap-1 ${!isRepeatOn
                         ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-md'
                         : 'bg-white text-slate-500'
                     }" 
                             onclick="App.setRepeatState('${s.id}', false)" 
                             title="Turn OFF - no repeats until all answered">
-                            🎯 OFF
+                            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                            OFF
                         </button>
                     </div>
                     <button class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-semibold hover:border-primary" onclick="App.editSet('${s.id}')">Edit</button> 
@@ -2346,35 +2529,39 @@
 
             let q;
             if (questionType === 'mcq') {
-                const options = [
+                const rawOptions = [
                     document.getElementById('option-0').value.trim(),
                     document.getElementById('option-1').value.trim(),
                     document.getElementById('option-2').value.trim(),
                     document.getElementById('option-3').value.trim()
-                ].filter(opt => opt);
+                ];
+                const nonEmptyEntries = rawOptions
+                    .map((text, origIdx) => ({ text, origIdx }))
+                    .filter(item => item.text);
 
-                if (options.length < 2) {
-                    this.toast('Please fill at least options A and B');
+                if (nonEmptyEntries.length < 2) {
+                    this.toast('Please fill at least 2 options');
                     return;
                 }
 
                 const correctOption = document.querySelector('input[name="correct-option"]:checked');
                 if (!correctOption) {
-                    this.toast('Please select the correct answer');
+                    this.toast('Please select the correct answer option!');
                     return;
                 }
 
-                const correctIndex = parseInt(correctOption.value);
-                if (correctIndex >= options.length) {
-                    this.toast('Correct answer must be one of the filled options');
+                const selectedOrigIdx = parseInt(correctOption.value);
+                const mappedCorrectIndex = nonEmptyEntries.findIndex(item => item.origIdx === selectedOrigIdx);
+                if (mappedCorrectIndex === -1) {
+                    this.toast('Correct answer must be one of the filled options!');
                     return;
                 }
 
                 q = {
                     text: input.value.trim(),
                     type: 'mcq',
-                    options: options,
-                    correctIndex: correctIndex
+                    options: nonEmptyEntries.map(item => item.text),
+                    correctIndex: mappedCorrectIndex
                 };
             } else {
                 q = {
@@ -2459,8 +2646,8 @@
                 li.className = 'flex justify-between items-center gap-1.5 sm:gap-3 bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-all';
 
                 const badge = isMCQ ?
-                    '<span class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white flex-shrink-0">🎯 MCQ</span>' :
-                    '<span class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black bg-slate-200 text-slate-600 flex-shrink-0">📝 TEXT</span>';
+                    '<span class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white flex-shrink-0 inline-flex items-center gap-1"><svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>MCQ</span>' :
+                    '<span class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-black bg-slate-200 text-slate-600 flex-shrink-0 inline-flex items-center gap-1"><svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>TEXT</span>';
 
                 li.innerHTML = `
                 ${badge}
